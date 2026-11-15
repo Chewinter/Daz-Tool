@@ -1619,7 +1619,10 @@ registerTests({
      },
      {
       "frage": "wickeln — ich — Präsens",
-      "antwort": "wickle",
+      "antwort": [
+       "wickle",
+       "wickele"
+      ],
       "label": "wickeln (ich, Präsens)"
      },
      {

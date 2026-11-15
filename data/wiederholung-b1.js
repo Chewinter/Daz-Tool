@@ -261,7 +261,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Genus der Nomen",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Endungen verraten oft das Genus: -heit, -keit, -ung, -ion sind die; -chen, -lein, -um sind das; -er (Berufe), Jahreszeiten, Monate, Tage sind der.",
     "uebung": {
      "typ": "text",
      "anleitung": "Setze der, die oder das ein.",
@@ -352,7 +352,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Artikelwörter, Zählwörter",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: kein/jeder/welcher/dieser/alle/viele richtig einsetzen; bei Mengen ein Zählwort (z. B. ein Stück Kuchen, eine Tafel Schokolade, ein Kilo Äpfel).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das passende Wort.",
@@ -453,7 +453,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Possessivartikel",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: mein, dein, sein, ihr, unser, euer, ihr, Ihr; Endung wie beim unbestimmten Artikel („ein“-Endungen).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze den Possessivartikel mit der richtigen Endung.",
@@ -524,7 +524,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Plural",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Pluralendungen: -e, -¨e, -er, -¨er, -n, -en, -s, keine; Plural im Wörterbuch nachsehen. Auch nur Umlaut (der Bruder – die Brüder) und -nen (die Freundin – die Freundinnen).",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe die Pluralform.",
@@ -603,7 +603,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Adjektivdeklination",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Adjektiv vor dem Nomen bekommt eine Endung: nach dem bestimmten Artikel -e/-en, nach ein-/kein-/mein- zeigt das Adjektiv das fehlende Signal (-er, -es, -e).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Adjektiv mit der richtigen Endung.",
@@ -714,7 +714,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "prädikativ/attributiv, Adjektive auf -er/-el",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Nach sein/werden/bleiben und bei schmecken/aussehen steht das Adjektiv ohne Endung. Bei Adjektiven auf -er/-el fällt das e vor der Endung oft weg (edel → ein edles Kleid).",
     "uebung": {
      "typ": "text",
      "anleitung": "Wähle die richtige Antwort.",
@@ -745,7 +745,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "prädikativ/attributiv, Adjektive auf -er/-el",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Nach sein/werden/bleiben und bei schmecken/aussehen steht das Adjektiv ohne Endung. Bei Adjektiven auf -er/-el fällt das e vor der Endung oft weg (edel → ein edles Kleid).",
     "uebung": {
      "typ": "text",
      "anleitung": "Wähle oder ergänze das Adjektiv (mit oder ohne Endung).",
@@ -796,7 +796,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Genitiv",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: des/eines + Nomen auf -(e)s bei männlich und sächlich; der/einer bei weiblich und Plural. Bei Namen: Maries Haus; Namen auf -s, -ß, -x, -z bekommen nur ein Apostroph (Jonas’ Haus).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze den Artikel im Genitiv bzw. das Nomen mit Genitiv-Endung.",
@@ -867,7 +867,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Steigerung",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Komparativ: Adjektiv + -er, oft mit Umlaut, danach „als“. Superlativ: am …-sten oder der/die/das …-ste. Einige Formen sind unregelmäßig (gut, gern, viel, hoch). Gleich: so … wie.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Steigerungsform (Komparativ oder Superlativ) bzw. das Vergleichswort.",
@@ -966,7 +966,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Personal- und Reflexivpronomen",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Akkusativ: mich, dich, ihn, sie, es, uns, euch, sie, Sie. Dativ: mir, dir, ihm, ihr, ihm, uns, euch, ihnen, Ihnen. Reflexiv: mich/mir, dich/dir, sich, uns, euch, sich.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Pronomen.",
@@ -1077,7 +1077,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Verneinung",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: kein verneint ein Nomen ohne Artikel oder mit „ein“; nicht verneint Verben, Adjektive, bestimmte Nomen; nie/niemals; „sondern“ nach Verneinung.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze kein (mit Endung), nicht oder nie.",
@@ -1138,7 +1138,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Verneinung",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: kein verneint ein Nomen ohne Artikel oder mit „ein“; nicht verneint Verben, Adjektive, bestimmte Nomen; nie/niemals; „sondern“ nach Verneinung.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -1169,7 +1169,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Verneinung",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: kein verneint ein Nomen ohne Artikel oder mit „ein“; nicht verneint Verben, Adjektive, bestimmte Nomen; nie/niemals; „sondern“ nach Verneinung.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze kein (mit Endung), nicht oder nie.",
@@ -1191,7 +1191,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Fragesätze",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: W-Frage: Fragewort + Verb an Position 2; Ja/Nein-Frage: Verb an Position 1; wo / woher / wohin unterscheiden.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Fragewort.",
@@ -1265,7 +1265,7 @@ registerActivities({
    {
     "nr": 6,
     "titel": "Fragesätze",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: W-Frage: Fragewort + Verb an Position 2; Ja/Nein-Frage: Verb an Position 1; wo / woher / wohin unterscheiden.",
     "uebung": {
      "typ": "text",
      "anleitung": "Tippe die Wörter in der richtigen Reihenfolge an.",
@@ -1290,7 +1290,7 @@ registerActivities({
    {
     "nr": 7,
     "titel": "Fragesätze",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: W-Frage: Fragewort + Verb an Position 2; Ja/Nein-Frage: Verb an Position 1; wo / woher / wohin unterscheiden.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -1318,7 +1318,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Verbtypen",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Modalverben stehen auf Position 2, der Infinitiv am Ende; trennbare Verben trennen sich im Hauptsatz; reflexive Verben brauchen sich.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Verb im Präsens (bei zwei Lücken beide Teile).",
@@ -1397,7 +1397,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Präsens",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Vokalwechsel bei du/er/sie/es (tragen – du trägst; sehen – er sieht; geben – du gibst); haben, sein, werden sind unregelmäßig.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Verb im Präsens.",
@@ -1488,7 +1488,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Futur",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: werden + Infinitiv am Ende: Ihr werdet im Sommer reisen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Form von „werden“ (Futur).",
@@ -1519,7 +1519,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Futur",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: werden + Infinitiv am Ende: Ihr werdet im Sommer reisen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -1549,7 +1549,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Imperativ",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: du: Stamm (Schreib! Trink!), bei e → i auch im Imperativ (sprechen → Sprich!); ihr: Stamm + t (Schreibt!); Sie: Infinitiv + Sie (Schreiben Sie!).",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde den Imperativ.",
@@ -1649,7 +1649,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Präteritum",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: regelmäßig: -te (sagen – sagte); unregelmäßig: Stammwechsel (schreiben – schrieb, finden – fand); sein/haben/Modalverben im Präteritum.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Verb im Präteritum.",
@@ -1744,7 +1744,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Perfekt und Partizip II",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: haben/sein + Partizip II am Ende; ge- vorn (gemacht), trennbar: ge- in der Mitte (eingekauft), ohne ge- bei be-, ver-, ent-, er-. Bewegung/Zustandsänderung: sein. Ohne ge- auch bei Verben auf -ieren (präsentiert).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Partizip II (Perfekt).",
@@ -1825,7 +1825,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Perfekt und Partizip II",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: haben/sein + Partizip II am Ende; ge- vorn (gemacht), trennbar: ge- in der Mitte (eingekauft), ohne ge- bei be-, ver-, ent-, er-. Bewegung/Zustandsänderung: sein. Ohne ge- auch bei Verben auf -ieren (präsentiert).",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -1845,7 +1845,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Unregelmäßige Verben",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Infinitiv – Präteritum – Partizip II auswendig kennen (fliegen – flog – geflogen).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die fehlende Verbform.",
@@ -1916,7 +1916,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Partizip I und II als Adjektiv",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Partizip I = Infinitiv + d (lachend), gleichzeitig; Partizip II als Adjektiv (das gekochte Ei), abgeschlossen; beide bekommen Adjektivendungen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde aus dem Verb im ersten Satz ein Partizip als Adjektiv (mit Endung).",
@@ -1995,7 +1995,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Konjunktiv II",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: wäre, hätte, würde + Infinitiv, könnte, sollte, müsste; Wunsch, höfliche Bitte, Ratschlag, irreale Bedingung (Wenn …, würde …).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Form im Konjunktiv II.",
@@ -2077,7 +2077,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Konjunktiv II",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: wäre, hätte, würde + Infinitiv, könnte, sollte, müsste; Wunsch, höfliche Bitte, Ratschlag, irreale Bedingung (Wenn …, würde …).",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -2098,7 +2098,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Konjunktiv II",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: wäre, hätte, würde + Infinitiv, könnte, sollte, müsste; Wunsch, höfliche Bitte, Ratschlag, irreale Bedingung (Wenn …, würde …).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Form im Konjunktiv II.",
@@ -2138,7 +2138,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Passiv",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: werden + Partizip II am Ende; Präteritum: wurde/wurden; Perfekt: ist … worden; unpersönlich: Es wird gesungen; Handelnder mit „von“.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die passende Form von „werden“ (Passiv).",
@@ -2202,7 +2202,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Passiv",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: werden + Partizip II am Ende; Präteritum: wurde/wurden; Perfekt: ist … worden; unpersönlich: Es wird gesungen; Handelnder mit „von“.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -2223,7 +2223,7 @@ registerActivities({
    {
     "nr": 6,
     "titel": "Passiv",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: werden + Partizip II am Ende; Präteritum: wurde/wurden; Perfekt: ist … worden; unpersönlich: Es wird gesungen; Handelnder mit „von“.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die passende Form von „werden“ (Passiv).",
@@ -2274,7 +2274,7 @@ registerActivities({
    {
     "nr": 7,
     "titel": "Passiv",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: werden + Partizip II am Ende; Präteritum: wurde/wurden; Perfekt: ist … worden; unpersönlich: Es wird gesungen; Handelnder mit „von“.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -2295,7 +2295,7 @@ registerActivities({
    {
     "nr": 8,
     "titel": "Passiv",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: werden + Partizip II am Ende; Präteritum: wurde/wurden; Perfekt: ist … worden; unpersönlich: Es wird gesungen; Handelnder mit „von“.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die passende Form von „werden“ (Passiv).",
@@ -2325,7 +2325,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Satzstellung",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Das konjugierte Verb steht im Hauptsatz auf Position 2; Dativ vor Akkusativ bei Nomen, Pronomen vor Nomen (Ich zeige es ihr); Trennbares: Präfix am Ende.",
     "uebung": {
      "typ": "text",
      "anleitung": "Tippe die Wörter in der richtigen Reihenfolge an.",
@@ -2462,7 +2462,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Haupt-/Nebensatz, Infinitivsatz",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Im Nebensatz steht das Verb am Ende; Infinitiv mit zu (zu lesen, anzurufen); um … zu für den Zweck.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -2482,7 +2482,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Haupt-/Nebensatz, Infinitivsatz",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Im Nebensatz steht das Verb am Ende; Infinitiv mit zu (zu lesen, anzurufen); um … zu für den Zweck.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das fehlende Wort bzw. die Infinitivform mit „zu“.",
@@ -2523,7 +2523,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Haupt-/Nebensatz, Infinitivsatz",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Im Nebensatz steht das Verb am Ende; Infinitiv mit zu (zu lesen, anzurufen); um … zu für den Zweck.",
     "uebung": {
      "typ": "text",
      "anleitung": "Tippe die Wörter in der richtigen Reihenfolge an.",
@@ -2550,7 +2550,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Haupt-/Nebensatz, Infinitivsatz",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Im Nebensatz steht das Verb am Ende; Infinitiv mit zu (zu lesen, anzurufen); um … zu für den Zweck.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das fehlende Wort bzw. die Infinitivform mit „zu“.",
@@ -2592,7 +2592,7 @@ registerActivities({
    {
     "nr": 6,
     "titel": "Zeichensetzung",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Komma vor dass, weil, wenn, ob, Relativsätzen und Infinitivsätzen mit um … zu; Komma bei Aufzählungen (nicht vor und/oder).",
     "uebung": {
      "typ": "text",
      "anleitung": "Setze die Kommas. Schreibe den ganzen Satz ab.",
@@ -2677,7 +2677,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Nebenordnende Konjunktionen, Adverbien",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: und, oder, aber, denn, sondern: Position 0, kein Wechsel der Wortstellung. deshalb, darum, deswegen, trotzdem: Position 1, danach das Verb.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die passende Konjunktion.",
@@ -2752,7 +2752,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Nebenordnende Konjunktionen, Adverbien",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: und, oder, aber, denn, sondern: Position 0, kein Wechsel der Wortstellung. deshalb, darum, deswegen, trotzdem: Position 1, danach das Verb.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -2777,7 +2777,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Nebenordnende Konjunktionen, Adverbien",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: und, oder, aber, denn, sondern: Position 0, kein Wechsel der Wortstellung. deshalb, darum, deswegen, trotzdem: Position 1, danach das Verb.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die passende Konjunktion.",
@@ -2798,7 +2798,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Unterordnende Konjunktionen",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: weil, da, dass, ob, wenn, als, während, bis, bevor, obwohl, sodass/so … dass: Verb am Ende.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die passende Konjunktion.",
@@ -2894,7 +2894,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Unterordnende Konjunktionen",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: weil, da, dass, ob, wenn, als, während, bis, bevor, obwohl, sodass/so … dass: Verb am Ende.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -2915,7 +2915,7 @@ registerActivities({
    {
     "nr": 6,
     "titel": "Relativsätze",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Relativpronomen richtet sich nach Genus und Zahl des Bezugsworts, der Kasus nach dem Verb im Relativsatz; Komma vor und nach, Verb am Ende.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Relativpronomen.",
@@ -3006,7 +3006,7 @@ registerActivities({
    {
     "nr": 7,
     "titel": "Relativsätze",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Relativpronomen richtet sich nach Genus und Zahl des Bezugsworts, der Kasus nach dem Verb im Relativsatz; Komma vor und nach, Verb am Ende.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe den ganzen Satz.",
@@ -3043,7 +3043,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Präpositionen mit festem Kasus",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Akkusativ: durch, für, gegen, ohne, um. Dativ: aus, bei, mit, nach, seit, von, zu. Genitiv: dank, während, wegen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze den Artikel im richtigen Fall.",
@@ -3167,7 +3167,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Wechselpräpositionen",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: wo? = Dativ (Position), wohin? = Akkusativ (Richtung): in, an, auf, vor, hinter, neben, über, unter, zwischen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze den Artikel: wo? = Dativ, wohin? = Akkusativ.",
@@ -3244,7 +3244,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Zeitangaben",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: um + Uhrzeit, am + Tag/Datum, im + Monat/Jahreszeit, seit + Dauer, von … bis, in + Zeitraum, während.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Präposition.",
@@ -3320,7 +3320,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Verben mit Präposition",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Viele Verben haben eine feste Präposition (z. B. sich freuen auf, bitten um, sich ärgern über). Lerne Verb und Präposition immer zusammen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Präposition.",
@@ -3541,7 +3541,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Fehlersuche: Schreibe den Satz richtig.",
-    "erklaerung": "",
+    "erklaerung": "Kurzregel: Prüfe in jedem Satz: Hilfsverb im Perfekt? Verb an der richtigen Stelle (Position 2, im Nebensatz am Ende)? Richtiges Relativpronomen? Passende Präposition? Richtiges Vergleichswort? Artikel und Endung?",
     "uebung": {
      "typ": "text",
      "anleitung": "In jedem Satz steckt ein Fehler. Schreibe den Satz richtig.",

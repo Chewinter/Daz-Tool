@@ -257,6 +257,118 @@ registerActivities({
   "test": "a1_lf5_schritt4",
   "seiten": 6
  },
+ "a1_lf2_blatt1": {
+  "title": "Hallo!",
+  "sub": "A1 Lernfeld 2: Begrüßung — Schritt 1 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 1,
+  "test": "a1_lf2_schritt1",
+  "seiten": 5
+ },
+ "a1_lf2_blatt2": {
+  "title": "Wie heißt du?",
+  "sub": "A1 Lernfeld 2: Begrüßung — Schritt 2 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 2,
+  "test": "a1_lf2_schritt2",
+  "seiten": 6
+ },
+ "a1_lf2_blatt3": {
+  "title": "Wie alt bist du?",
+  "sub": "A1 Lernfeld 2: Begrüßung — Schritt 3 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 3,
+  "test": "a1_lf2_schritt3",
+  "seiten": 7
+ },
+ "a1_lf3_blatt1": {
+  "title": "Wo wohnst du?",
+  "sub": "A1 Lernfeld 3: Personen — Schritt 1 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 1,
+  "test": "a1_lf3_schritt1",
+  "seiten": 5
+ },
+ "a1_lf3_blatt2": {
+  "title": "Wie geht es dir?",
+  "sub": "A1 Lernfeld 3: Personen — Schritt 2 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 2,
+  "test": "a1_lf3_schritt2",
+  "seiten": 6
+ },
+ "a1_lf3_blatt3": {
+  "title": "Willkommen!",
+  "sub": "A1 Lernfeld 3: Personen — Schritt 3 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 3,
+  "test": "a1_lf3_schritt3",
+  "seiten": 4
+ },
+ "a1_lf3_blatt4": {
+  "title": "Was machst du?",
+  "sub": "A1 Lernfeld 3: Personen — Schritt 4 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 4,
+  "test": "a1_lf3_schritt4",
+  "seiten": 5
+ },
+ "a1_lf3_blatt5": {
+  "title": "Meine Familie",
+  "sub": "A1 Lernfeld 3: Personen — Schritt 5 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 5,
+  "test": "a1_lf3_schritt5",
+  "seiten": 6
+ },
+ "a1_lf4_blatt1": {
+  "title": "Tageszeiten",
+  "sub": "A1 Lernfeld 4: Zahlen und Zeiten — Schritt 1 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 1,
+  "test": "a1_lf4_schritt1",
+  "seiten": 4
+ },
+ "a1_lf4_blatt2": {
+  "title": "Was machst du heute?",
+  "sub": "A1 Lernfeld 4: Zahlen und Zeiten — Schritt 2 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 2,
+  "test": "a1_lf4_schritt2",
+  "seiten": 5
+ },
+ "a1_lf4_blatt3": {
+  "title": "Was machst du morgen?",
+  "sub": "A1 Lernfeld 4: Zahlen und Zeiten — Schritt 3 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 3,
+  "test": "a1_lf4_schritt3",
+  "seiten": 6
+ },
+ "a1_lf4_blatt4": {
+  "title": "Zahlen bis 1 Million",
+  "sub": "A1 Lernfeld 4: Zahlen und Zeiten — Schritt 4 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 4,
+  "test": "a1_lf4_schritt4",
+  "seiten": 8
+ },
+ "a1_lf4_blatt5": {
+  "title": "Wie spät ist es?",
+  "sub": "A1 Lernfeld 4: Zahlen und Zeiten — Schritt 5 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 5,
+  "test": "a1_lf4_schritt5",
+  "seiten": 10
+ },
+ "a1_lf4_blatt6": {
+  "title": "Welcher Tag ist heute?",
+  "sub": "A1 Lernfeld 4: Zahlen und Zeiten — Schritt 7 (Arbeitsblatt: lesen, ins Heft schreiben)",
+  "type": "arbeitsblatt",
+  "schritt": 7,
+  "test": "a1_lf4_schritt7",
+  "seiten": 9
+ },
  "a2_lf1_blatt1": {
   "title": "Was machst du gerne?",
   "sub": "A2 Lernfeld 1: Freizeit — Schritt 1 (Arbeitsblatt: lesen, ins Heft schreiben)",

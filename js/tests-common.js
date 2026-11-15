@@ -879,13 +879,59 @@ function abschlussTeileInfo() {
   const teile = [], keyTeil = {};
   if (!mount) return { teile, keyTeil };
   mount.querySelectorAll('h2, [data-key]').forEach(el => {
-    if (el.tagName === 'H2') { teile.push({ nr: teile.length + 1, titel: el.textContent.trim() }); }
+    if (el.tagName === 'H2') { teile.push({ nr: teile.length + 1, titel: el.dataset.titel || el.textContent.trim() }); }
     else {
       if (!teile.length) teile.push({ nr: 1, titel: '' });
       keyTeil[el.getAttribute('data-key')] = teile.length;
     }
   });
   return { teile, keyTeil };
+}
+
+// ---------------- AUFTRAG-KASTEN (Gesamt-Prüfung 5.2, Lukas 14.11.2026) ----------------
+// Kinder-Ansicht der Lernfeld-Tests: Überschrift wird „Aufgabe N“, die Aufgabenstellung (Titel + Anweisung) steht im grünen
+// Auftrag-Kasten wie im Arbeitsblatt, Punkte klein darunter, Beispiele im grauen Beispiel-Kasten. Läuft nach jedem Builder
+// (alte und generische) und ändert keine Felder. Die Lehrkraft baut ohne das (ihre Teil-Titel bleiben die Original-Titel).
+function teileHinweis(text) {
+  let s0 = String(text || '').replace(/z\. ?B\./g, 'z․ B․').replace(/Nr\. /g, 'Nr․ ');
+  let beispiel = '';
+  const anweisung = [], punkte = [];
+  s0 = s0.replace(/^((?:je )?\d[\d,]* Punkte?(?: \(\d[\d,]* P\.\))?)\s+—\s+/, (m, pk) => { punkte.push(pk); return ''; });   // „19 Punkte — Schreibe …“
+  s0 = s0.replace(/Beispiel:\s*(.*?)(?=\s+(?:Jede[rsn]?|Je|je)\s|\s*$)/, (m, b) => { beispiel = b; return ''; });
+  s0.split(/(?<=[.!?…)])\s+(?=[A-ZÄÖÜ„(0-9])/).forEach(s => {
+    s = s.trim(); if (!s) return;
+    const pm = s.match(/\s*\((?:je )?\d[\d,]* P\.\)/);
+    if (/Punkt|bewertet|\d P\.$/.test(s)) punkte.push(s);
+    else if (pm) { const a = s.replace(pm[0], ''); if (a.replace(/[\s.:]/g, '')) anweisung.push(a); punkte.push(pm[0].trim().slice(1, -1)); }
+    else anweisung.push(s);
+  });
+  const zur = x => x.replace(/․/g, '.');
+  return { anweisung: zur(anweisung.join(' ')), punkte: zur(punkte.join(' ')), beispiel: zur(beispiel.trim()) };
+}
+function auftragsKaesten(mount) {
+  if (!mount || mount.querySelector('h2.auftrag-nr')) return;   // schon umgebaut
+  let n = 0;
+  mount.querySelectorAll('h2').forEach(h => {
+    n++;
+    const titel = h.textContent.trim();
+    const sib = h.nextElementSibling;
+    const hint = sib && sib.matches('p.hint') && !sib.id ? sib : null;
+    const t = teileHinweis(hint ? hint.textContent : '');
+    const box = document.createElement('div'); box.className = 'auftrag';
+    box.innerHTML = `<span class="auftrag-titel">${escapeHtml(titel)}</span>${t.anweisung ? ' ' + escapeHtml(t.anweisung) : ''}`;
+    h.dataset.titel = titel; h.textContent = 'Aufgabe ' + n; h.classList.add('auftrag-nr');
+    h.after(box);
+    let nach = box;
+    if (t.punkte) { const pz = document.createElement('p'); pz.className = 'auftrag-punkte'; pz.textContent = t.punkte; nach.after(pz); nach = pz; }
+    if (t.beispiel) { const bz = document.createElement('div'); bz.className = 'beispiel-box'; bz.innerHTML = `<span class="beispiel-wort">Beispiel:</span>${escapeHtml(t.beispiel)}`; nach.after(bz); }
+    if (hint) hint.remove();
+  });
+  // Beispiel-Zeilen der Builder („… <em>(Beispiel)</em>“) in den Beispiel-Kasten
+  mount.querySelectorAll('div > em').forEach(em => {
+    if (em.textContent.trim() !== '(Beispiel)') return;
+    const d = em.parentElement; if (d.querySelector('input, select, textarea')) return;
+    em.remove(); d.removeAttribute('style'); d.className = 'beispiel-box'; d.insertAdjacentHTML('afterbegin', '<span class="beispiel-wort">Beispiel:</span>');
+  });
 }
 
 // ---------------- REGISTER: Abschlusstest-Typ -> Builder ----------------

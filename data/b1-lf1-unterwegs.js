@@ -2208,65 +2208,49 @@ registerTests({
        [
         "gefalle",
         "mir gefällt",
-        "ich gefalle",
-        "ich mir gefällt"
+        "ich gefalle"
        ],
        [
         "gefällst",
         "dir gefällt",
-        "du gefällst",
-        "du dir gefällt"
+        "du gefällst"
        ],
        [
         "gefällt",
         "ihm gefällt",
         "ihr gefällt",
         "er gefällt",
-        "er ihm gefällt",
-        "er ihr gefällt",
         "sie gefällt",
-        "sie ihm gefällt",
-        "sie ihr gefällt",
-        "es gefällt",
-        "es ihm gefällt",
-        "es ihr gefällt"
+        "es gefällt"
        ],
        [
         "gefallen",
         "uns gefällt",
-        "wir gefallen",
-        "wir uns gefällt"
+        "wir gefallen"
        ],
        [
         "gefallt",
         "euch gefällt",
-        "ihr gefallt",
-        "ihr euch gefällt"
+        "ihr gefallt"
        ],
        [
         "gefallen",
         "ihnen gefällt",
         "sie gefallen",
-        "sie ihnen gefällt",
-        "Sie gefallen",
-        "Sie ihnen gefällt"
+        "Sie gefallen"
        ]
       ],
       "perfekt": [
        "habe gefallen",
        "hat mir gefallen",
        "hat gefallen",
-       "ich habe gefallen",
-       "ich hat mir gefallen",
-       "ich hat gefallen"
+       "ich habe gefallen"
       ],
       "futur": [
        "werde gefallen",
        "wird mir gefallen",
        "wird gefallen",
-       "ich werde gefallen",
-       "ich wird mir gefallen",
-       "ich wird gefallen"
+       "ich werde gefallen"
       ]
      },
      {
@@ -2794,7 +2778,7 @@ registerTests({
    {
     "titel": "Setze die Sätze in die drei Zeitformen.",
     "kurz": "Zeitformen",
-    "hinweis": "Schreibe ganze Sätze. Beispiel: ich spielen → Ich spiele. / Ich habe gespielt. / Ich werde spielen. Jeder Satz 2 Punkte (24 P.).",
+    "hinweis": "Schreibe ganze Sätze. Beispiel: ich lernen → Ich lerne. / Ich habe gelernt. / Ich werde lernen. Jeder Satz 2 Punkte (24 P.).",
     "art": "eingabe",
     "punkte": 2,
     "items": [
@@ -2959,9 +2943,7 @@ registerTests({
      {
       "frage": "Sie geht in ___ Theater.",
       "antwort": [
-       "das",
-       "ins",
-       "das / ins"
+       "das"
       ]
      },
      {
@@ -3129,8 +3111,7 @@ registerTests({
      {
       "frage": "Wir essen einen Kuchen. — Frage",
       "antwort": [
-       "Was essen wir?",
-       "Wen essen wir?"
+       "Was essen wir?"
       ]
      },
      {

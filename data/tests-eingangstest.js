@@ -130,7 +130,10 @@ registerTests({
      {
       "type": "text",
       "prompt": "Ich bin 30 Jahre alt. Wie fragst du danach?",
-      "answer": "Wie alt bist du?"
+      "answer": [
+       "Wie alt bist du?",
+       "Wie alt sind Sie?"
+      ]
      },
      {
       "type": "text",
@@ -153,7 +156,10 @@ registerTests({
      {
       "type": "text",
       "prompt": "Meine Telefonnummer ist 0176 2345678. Wie fragst du danach?",
-      "answer": "Wie ist deine Telefonnummer?"
+      "answer": [
+       "Wie ist deine Telefonnummer?",
+       "Wie ist Ihre Telefonnummer?"
+      ]
      },
      {
       "type": "text",

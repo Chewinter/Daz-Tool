@@ -193,7 +193,7 @@ registerTests({
    },
    {
     "num": 3,
-    "vor": "Wie geht es dir? – Mir",
+    "vor": "Alles klar? – Mir",
     "nach": "es gut.",
     "options": [
      "gehe",
@@ -881,7 +881,7 @@ registerTests({
    },
    {
     "num": 13,
-    "vor": "Gabriele und Günther sind meine Eltern. Ich bin ihr",
+    "vor": "Gabriele und Günther sind die Eltern von Tim. Tim ist ihr",
     "nach": ".",
     "options": [
      "Vater",

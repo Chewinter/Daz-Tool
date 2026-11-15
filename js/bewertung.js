@@ -78,10 +78,12 @@ function analysiereAbgabe(sub) {
     (sub.teilDetails || []).forEach(d => { if (nrs.indexOf(d.punktNr) < 0) nrs.push(d.punktNr); });
     A.teile = nrs.map(nr => { const p = def && def.punkte ? def.punkte.find(x => x.nr === nr) : null; return { id: 'p' + nr, nr, titel: `Aufgabe ${nr}${p && p.titel ? ' — ' + p.titel : ''}` }; });
     (sub.teilDetails || []).forEach((d, i) => {
-      const defItem = def && def.punkte ? ((def.punkte.find(x => x.nr === d.punktNr) || {}).uebung || { items: [] }).items[d.itemIdx] : null;
+      let defItem = def && def.punkte ? ((def.punkte.find(x => x.nr === d.punktNr) || {}).uebung || { items: [] }).items[d.itemIdx] : null;
+      const par = d.parallel && window.PARALLEL && PARALLEL[sub.testId] && [].concat(PARALLEL[sub.testId][d.punktNr + ':' + d.itemIdx] || [])[(d.parallel === true ? 1 : d.parallel) - 1];   // Wiederholung mit Parallelsatz (15.11.2026)
+      if (defItem && par) defItem = Object.assign({}, defItem, par);
       const frei = !!(defItem && (defItem.manuell || defItem.regel));   // freie Sätze: nur Beispiel/Regel zum Vergleich, keine feste Lösung
       const satz = d.heft && defItem && !frei ? heftSatz(defItem) : '';  // Lückensatz im Heft: ganzen Satz mit Lösung zeigen
-      A.items.push({ id: 'd' + i, teil: 'p' + d.punktNr, itemIdx: d.itemIdx, frage: d.frage, antwort: d.antwort, auto: d.korrekt === undefined ? null : d.korrekt, korrektAntwort: d.korrektAntwort, punkte: 1, heft: !!d.heft, frei, satz });
+      A.items.push({ id: 'd' + i, teil: 'p' + d.punktNr, itemIdx: d.itemIdx, parallel: par ? d.parallel : undefined, frage: d.frage, antwort: d.antwort, auto: d.korrekt === undefined ? null : d.korrekt, korrektAntwort: d.korrektAntwort, punkte: 1, heft: !!d.heft, frei, satz });
     });
     return A;
   }
@@ -396,8 +398,8 @@ async function baueBewertung(div, sub, statusObj, statusKey) {
     const gewaehlt = [...new Set(falscheItems.map(it => it.teil))];
     const teileErg = erg.teile.map(x => ({ id: x.id, titel: x.titel, richtig: x.richtig, gesamt: x.gesamt, punkte: x.punkte, max: x.max, wiederholen: neu === 'zettel_offen' && gewaehlt.indexOf(x.id) >= 0 }));
     const hinw = it => { const f = fb[it.id]; return f ? { loesung: (f.loesung || '').trim(), hinweis: (f.fehler || '').trim() } : { loesung: '', hinweis: '' }; };
-    const fehler = A.items.filter(it => !it.satz && effektiv(it, ov) === false).map(it => ({ teil: (A.teile.find(x => x.id === it.teil) || {}).titel || '', frage: it.frage, antwort: it.antwort, korrektAntwort: it.korrektAntwort || '', teilId: it.teil, num: it.num, itemIdx: it.itemIdx, key: it.key || null, bild: it.bild || null, bildGross: it.bildGross || null, ...hinw(it) })); // teilId+num: damit die Schüler-Seite das Bild zur Aufgabe findet
-    const saetze = A.items.filter(it => it.satz && effektiv(it, ov) === false).map(it => ({ frage: it.frage, satz: it.antwort, vorschlag: it.korrektAntwort || '', teilId: it.teil, num: it.num, itemIdx: it.itemIdx, ...hinw(it) }));   // teilId+num: Korrektur-Karte (12.11.2026)
+    const fehler = A.items.filter(it => !it.satz && effektiv(it, ov) === false).map(it => ({ teil: (A.teile.find(x => x.id === it.teil) || {}).titel || '', frage: it.frage, antwort: it.antwort, parallel: it.parallel, korrektAntwort: it.korrektAntwort || '', teilId: it.teil, num: it.num, itemIdx: it.itemIdx, key: it.key || null, bild: it.bild || null, bildGross: it.bildGross || null, ...hinw(it) })); // teilId+num: damit die Schüler-Seite das Bild zur Aufgabe findet
+    const saetze = A.items.filter(it => it.satz && effektiv(it, ov) === false).map(it => ({ frage: it.frage, satz: it.antwort, vorschlag: it.korrektAntwort || '', teilId: it.teil, num: it.num, parallel: it.parallel, itemIdx: it.itemIdx, ...hinw(it) }));   // teilId+num: Korrektur-Karte (12.11.2026)
     const felder = istAbschluss ? A.items.filter(it => it.key).map(it => ({ key: it.key, korrekt: effektiv(it, ov) === true })) : [];
     const ergebnis = neu === 'zettel_offen' ? 'zettel' : 'erledigt';
     const review = { v: 2, testId: sub.testId, name: sub.name, titel: titelAnzeige, art: A.art, reviewedAt: new Date().toISOString(), kommentar, ergebnis, korrektur: neu === 'zettel_offen',

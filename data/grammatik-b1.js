@@ -10,7 +10,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Superlative ergänzen (Mesut berichtet über „Tatort“)",
-    "erklaerung": "Der Superlativ vor einem Nomen bekommt -(e)st- und eine Adjektivendung: der beliebteste Film, die interessanteste Serie.\nUnregelmäßig: gut → der beste, viel → die meisten.",
+    "erklaerung": "Der Superlativ vor einem Nomen bekommt -(e)st- und eine Adjektivendung: der schnellste Läufer, die längste Brücke.\nUnregelmäßig: gut → der beste, viel → die meisten.",
     "uebung": {
      "typ": "text",
      "anleitung": "Setze das Adjektiv in der Klammer im Superlativ ein.",
@@ -119,8 +119,8 @@ registerActivities({
        "frage": "Syrin: mit meinen Freunden etwas unternehmen",
        "antwort": [
         "Ich bin im Verein, um mit meinen Freunden etwas zu unternehmen.",
-        "Syrin ist im Verein, um mit meinen Freunden etwas zu unternehmen.",
-        "Sie ist im Verein, um mit meinen Freunden etwas zu unternehmen."
+        "Syrin ist im Verein, um mit ihren Freunden etwas zu unternehmen.",
+        "Sie ist im Verein, um mit ihren Freunden etwas zu unternehmen."
        ],
        "satz": true
       },
@@ -189,7 +189,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "„Was für …?“: ein, eine, einen oder einem?",
-    "erklaerung": "Nach „was für“ steht der unbestimmte Artikel im Kasus des Satzes: Was für einen Film (Akkusativ)? In was für einem Verein (Dativ)? Im Plural steht kein Artikel: Was für Filme?",
+    "erklaerung": "Nach „was für“ steht der unbestimmte Artikel im Kasus des Satzes: Was für einen Rucksack kaufst du (Akkusativ)? Mit was für einem Zug fährst du (Dativ)? Im Plural steht kein Artikel: Was für Filme?",
     "uebung": {
      "typ": "text",
      "anleitung": "Wähle den richtigen Artikel. Wenn keiner passt, wähle „–“.",
@@ -292,7 +292,7 @@ registerActivities({
        "satz": true
       },
       {
-       "frage": "zu Hause • zu jeder Jahreszeit",
+       "frage": "zu Hause • zu jeder Jahreszeit grillen",
        "antwort": [
         "Zu Hause wird zu jeder Jahreszeit gegrillt."
        ],
@@ -382,7 +382,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Genitivartikel ergänzen (Die Schweiz)",
-    "erklaerung": "Bei Prozentangaben steht der Genitiv: 74 % der Bevölkerung (die → der), 60 % des Landes (das → des), 15 % der Ausländer (Plural → der).",
+    "erklaerung": "Bei Prozentangaben steht der Genitiv: 30 % der Klasse (die → der), 10 % des Geldes (das → des), 50 % der Kinder (Plural → der).",
     "uebung": {
      "typ": "text",
      "anleitung": "Setze den Artikel im Genitiv ein: der oder des.",
@@ -645,7 +645,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Erfinderland Schweiz: Relativsätze zuordnen",
-    "erklaerung": "Das Relativpronomen richtet sich nach dem Nomen davor (der/die/das) und nach dem Kasus im Relativsatz: der Kaffee, den viele trinken (Akkusativ).",
+    "erklaerung": "Das Relativpronomen richtet sich nach dem Nomen davor (der/die/das) und nach dem Kasus im Relativsatz: der Film, den viele sehen (Akkusativ).",
     "uebung": {
      "typ": "text",
      "anleitung": "Welcher Relativsatz passt? Wähle a, b, c oder d.",
@@ -723,6 +723,12 @@ registerActivities({
         "Die Elektrogitarre, die für die Entwicklung der Rockmusik wichtig war, wurde von einem Schweizer entwickelt."
        ],
        "satz": true
+      },
+      {
+       "frage": "Bonn liegt am Rhein. (früher die Hauptstadt sein)",
+       "antwort": [
+        "Bonn, das früher die Hauptstadt war, liegt am Rhein."
+       ]
       }
      ]
     },
@@ -800,7 +806,7 @@ registerActivities({
    {
     "nr": 8,
     "titel": "Typisch Schweiz: Adjektive auf -er",
-    "erklaerung": "Aus Städte- und Ländernamen werden Adjektive auf -er. Sie werden großgeschrieben und bekommen keine Endung: der Genfer See, die Schweizer Alpen.",
+    "erklaerung": "Aus Städte- und Ländernamen werden Adjektive auf -er. Sie werden großgeschrieben und bekommen keine Endung: der Genfer See, die Kölner Altstadt.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Adjektiv auf -er. Beispiel: der See von Genf → der Genfer See.",
@@ -895,7 +901,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Eine Republik voller Kontraste: „während“",
-    "erklaerung": "„während“ verbindet zwei gleichzeitige, gegensätzliche Dinge. Im Nebensatz mit „während“ steht das Verb am Ende: Während viele Hunger hatten, feierten reiche Leute.",
+    "erklaerung": "„während“ verbindet zwei gleichzeitige, gegensätzliche Dinge. Im Nebensatz mit „während“ steht das Verb am Ende: Während ich lerne, spielt mein Bruder Fußball.",
     "uebung": {
      "typ": "text",
      "anleitung": "Verbinde die Sätze mit „während“.",
@@ -952,7 +958,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Weimar als Wiege der Republik: Präpositionen",
-    "erklaerung": "Zeitangaben mit Präposition: im Sommer, vor/nach dem Krieg, seit vielen Jahren, während der Krise, von 1919 bis 1933.",
+    "erklaerung": "Zeitangaben mit Präposition: im Winter, vor/nach der Schule, seit drei Wochen, während des Spiels, von Montag bis Freitag.",
     "uebung": {
      "typ": "text",
      "anleitung": "Welche Präposition passt? Wähle. Jede passt nur einmal.",
@@ -1036,7 +1042,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Sätze bilden mit Zeitangaben",
-    "erklaerung": "Nach „während“ steht der Genitiv (während der zwanziger Jahre), nach „nach“ der Dativ (nach seiner Rückkehr). Jahreszahlen stehen ohne Präposition: 1933.",
+    "erklaerung": "Nach „während“ steht der Genitiv (während des Urlaubs), nach „nach“ der Dativ (nach dem Essen). Jahreszahlen stehen ohne Präposition: 1933.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde Sätze im Präteritum. Dekliniere die Zeitangaben.",
@@ -1254,6 +1260,13 @@ registerActivities({
         "Da das Buchcover interessant ist, lädt es zum Lesen ein."
        ],
        "satz": true
+      },
+      {
+       "frage": "Kinofilm: viele Zuschauer haben → im Fernsehen gezeigt werden",
+       "antwort": [
+        "Da der Kinofilm viele Zuschauer hat, wird er im Fernsehen gezeigt.",
+        "Da der Kinofilm viele Zuschauer hatte, wurde er im Fernsehen gezeigt."
+       ]
       }
      ]
     },
@@ -1302,6 +1315,13 @@ registerActivities({
         "Wer ein Fantasy-Fan ist, der kann „Die unendliche Geschichte“ lesen."
        ],
        "satz": true
+      },
+      {
+       "frage": "Ich mag Comics. → „Asterix“ lesen",
+       "antwort": [
+        "Wer Comics mag, muss „Asterix“ lesen.",
+        "Wer Comics mag, der muss „Asterix“ lesen."
+       ]
       }
      ]
     },
@@ -1607,7 +1627,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Die WG meiner Träume: Konjunktiv II",
-    "erklaerung": "Wünsche drückt man mit dem Konjunktiv II aus: wäre, hätte, würde + Infinitiv. Ich würde gern in einer WG wohnen. Wir hätten gern viel Platz.",
+    "erklaerung": "Wünsche drückt man mit dem Konjunktiv II aus: wäre, hätte, würde + Infinitiv. Sie würde gern reisen. Er hätte gern einen Hund. Das wäre schön.",
     "uebung": {
      "typ": "text",
      "anleitung": "Setze das fehlende Verb im Konjunktiv II ein.",
@@ -1838,7 +1858,7 @@ registerActivities({
    {
     "nr": 6,
     "titel": "Adjektivendungen ergänzen",
-    "erklaerung": "Ohne Artikel zeigt das Adjektiv das Signal (spezielles Gericht, gesalzenem Fleisch). Nach dem bestimmten Artikel: -e oder -en (die bekannte Weißwurst, der nationalen Gastronomie). Tabellen im Buch S. 112–113.",
+    "erklaerung": "Ohne Artikel zeigt das Adjektiv das Signal (frisches Brot, mit kaltem Wasser). Nach dem bestimmten Artikel: -e oder -en (die alte Stadt, in der großen Küche). Tabellen im Buch S. 112–113.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe die Adjektive mit der richtigen Endung (bei zwei Lücken beide Wörter).",
@@ -1900,7 +1920,7 @@ registerActivities({
    {
     "nr": 7,
     "titel": "Tipps für Naturliebhaber: wer, was oder wo?",
-    "erklaerung": "„wer“ steht für eine Person (Wer Lust hat, …), „was“ für eine Sache nach etwas, alles, nichts oder einem Verb (Du kannst machen, was du willst), „wo“ für einen Ort (der Ort, wo ich wohne).",
+    "erklaerung": "„wer“ steht für eine Person (Wer Zeit hat, …), „was“ für eine Sache nach etwas, alles, nichts oder einem Verb (Ich glaube, was er sagt), „wo“ für einen Ort (das Dorf, wo meine Oma lebt).",
     "uebung": {
      "typ": "text",
      "anleitung": "Wähle wer, was oder wo.",
@@ -2034,10 +2054,10 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Modalverben im Präteritum: Konjugationstabellen",
-    "erklaerung": "Modalverben im Präteritum: -te ohne Umlaut (können → konnte, müssen → musste, dürfen → durfte, mögen → mochte). ich und er/es/sie haben dieselbe Form: ich wollte, er wollte.",
+    "erklaerung": "Modalverben im Präteritum: -te ohne Umlaut (z. B. dürfen → durfte). Bei mögen wird g zu ch. ich und er/es/sie haben dieselbe Form: ich sollte, er sollte.",
     "uebung": {
      "typ": "text",
-     "anleitung": "Ergänze die Präteritumformen. Im Buch stehen diese Formen im Kasten: wollte, konnte, musstet, wolltest, sollten, mochte, durftet, konnten, sollte, durfte, musste, durften, konntest, mochten.",
+     "anleitung": "Schreibe die Präteritumformen von wollen und können als Tabelle in dein Heft (ich, du, er/es/sie, wir, ihr, sie/Sie). Dann ergänze die Sätze 13–18: das Modalverb in Klammern im Präteritum.",
      "items": [
       {
        "frage": "wollen — ich ___",
@@ -2088,100 +2108,28 @@ registerActivities({
        "antwort": "konnten"
       },
       {
-       "frage": "müssen — ich ___",
+       "frage": "Gestern ___ ich lange arbeiten. (müssen)",
        "antwort": "musste"
       },
       {
-       "frage": "müssen — du ___",
-       "antwort": "musstest"
-      },
-      {
-       "frage": "müssen — er/es/sie ___",
-       "antwort": "musste"
-      },
-      {
-       "frage": "müssen — wir ___",
-       "antwort": "mussten"
-      },
-      {
-       "frage": "müssen — ihr ___",
-       "antwort": "musstet"
-      },
-      {
-       "frage": "müssen — sie/Sie ___",
-       "antwort": "mussten"
-      },
-      {
-       "frage": "sollen — ich ___",
-       "antwort": "sollte"
-      },
-      {
-       "frage": "sollen — du ___",
-       "antwort": "solltest"
-      },
-      {
-       "frage": "sollen — er/es/sie ___",
-       "antwort": "sollte"
-      },
-      {
-       "frage": "sollen — wir ___",
-       "antwort": "sollten"
-      },
-      {
-       "frage": "sollen — ihr ___",
-       "antwort": "solltet"
-      },
-      {
-       "frage": "sollen — sie/Sie ___",
-       "antwort": "sollten"
-      },
-      {
-       "frage": "dürfen — ich ___",
-       "antwort": "durfte"
-      },
-      {
-       "frage": "dürfen — du ___",
+       "frage": "Du ___ früher nicht so lange fernsehen. (dürfen)",
        "antwort": "durftest"
       },
       {
-       "frage": "dürfen — er/es/sie ___",
-       "antwort": "durfte"
+       "frage": "Er ___ seine Oma anrufen. (sollen)",
+       "antwort": "sollte"
       },
       {
-       "frage": "dürfen — wir ___",
-       "antwort": "durften"
-      },
-      {
-       "frage": "dürfen — ihr ___",
-       "antwort": "durftet"
-      },
-      {
-       "frage": "dürfen — sie/Sie ___",
-       "antwort": "durften"
-      },
-      {
-       "frage": "mögen — ich ___",
-       "antwort": "mochte"
-      },
-      {
-       "frage": "mögen — du ___",
-       "antwort": "mochtest"
-      },
-      {
-       "frage": "mögen — er/es/sie ___",
-       "antwort": "mochte"
-      },
-      {
-       "frage": "mögen — wir ___",
+       "frage": "Als Kinder ___ wir keinen Spinat. (mögen)",
        "antwort": "mochten"
       },
       {
-       "frage": "mögen — ihr ___",
-       "antwort": "mochtet"
+       "frage": "Ihr ___ gestern früh aufstehen. (müssen)",
+       "antwort": "musstet"
       },
       {
-       "frage": "mögen — sie/Sie ___",
-       "antwort": "mochten"
+       "frage": "Die Kinder ___ im Garten spielen. (dürfen)",
+       "antwort": "durften"
       }
      ]
     },
@@ -2190,7 +2138,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Erich Kästner: Modalverben im Präteritum",
-    "erklaerung": "In Erzählungen über früher stehen auch die Modalverben im Präteritum: Er wollte Lehrer werden, aber er musste in den Krieg ziehen.",
+    "erklaerung": "In Erzählungen über früher stehen auch die Modalverben im Präteritum: Sie wollte Fußball spielen, aber sie musste lernen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Setze das Verb in der Klammer im Präteritum ein (bei zwei Lücken beide Verben, durch ein Leerzeichen getrennt).",
@@ -2236,7 +2184,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Sätze mit „als“ verbinden",
-    "erklaerung": "„als“ steht für ein Ereignis oder einen Zeitraum in der Vergangenheit (einmal). Im als-Satz steht das Verb am Ende, danach kommt das Verb des Hauptsatzes: Als er jung war, lebte er in Dresden.",
+    "erklaerung": "„als“ steht für ein Ereignis oder einen Zeitraum in der Vergangenheit (einmal). Im als-Satz steht das Verb am Ende, danach kommt das Verb des Hauptsatzes: Als ich klein war, wohnte ich in Bonn.",
     "uebung": {
      "typ": "text",
      "anleitung": "Verbinde die Sätze mit „als“. Beispiel: Erich Kästner war klein. Es gab noch keine Fernseher. → „Als Erich Kästner klein war, gab es noch keine Fernseher.“",
@@ -2298,6 +2246,18 @@ registerActivities({
         "Als seine Bücher in 40 Sprachen übersetzt wurden."
        ],
        "satz": true
+      },
+      {
+       "frage": "Wann zog die Familie nach Berlin? Der Vater bekam dort eine Arbeit.",
+       "antwort": [
+        "Als der Vater dort eine Arbeit bekam."
+       ]
+      },
+      {
+       "frage": "Wann war sie sehr glücklich? Sie bestand die Prüfung.",
+       "antwort": [
+        "Als sie die Prüfung bestand."
+       ]
       }
      ]
     },
@@ -2421,7 +2381,7 @@ registerActivities({
    {
     "nr": 8,
     "titel": "Warum war Erich Kästner so erfolgreich? Passiv im Präteritum",
-    "erklaerung": "wurde/wurden + Partizip II am Ende: Das Buch wurde 1929 veröffentlicht.",
+    "erklaerung": "wurde/wurden + Partizip II am Ende: Das Haus wurde 1990 gebaut.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde Passivsätze im Präteritum.",

@@ -5,12 +5,16 @@
    im Duden, „Warum?“ erst Deutsch, dann die Sprache des Kindes, ggf. der Regel-Kasten, „Ins Heft“.
    Texte: data/korrektur-<lernfeld>.js (gen_korrektur.py). Fehlt eine Karte, gibt es trotzdem Aufgabe + Lösung (nie leer).
    ========================================================================== */
-const KORREKTUR_LERNFELDER = ['a2_lf5', 'a2_lf4', 'a2_lf3', 'a2_lf2', 'a2_lf1', 'a1_check', 'a2_grammatik', 'a2_lesen', 'a1_lf5'];   // a1_check = Einstufungstest (13.11.2026)   // Lernfelder mit fertigen Karten (Phase 1: A2 LF5 Muster, dann LF4)
+const KORREKTUR_LERNFELDER = ['a2_lf5', 'a2_lf4', 'a2_lf3', 'a2_lf2', 'a2_lf1', 'a1_check', 'a2_grammatik', 'a2_lesen', 'a1_lf5', 'a1_lf2', 'a1_lf3', 'a1_lf4', 'a1_grammatik', 'b1_lf1', 'b1_lf2', 'b1_lf3', 'b1_lf4', 'b1_lf5', 'b1_grammatik', 'b1_wdh', 'b1_modelltest'];   // a1_check = Einstufungstest (13.11.2026)   // Lernfelder mit fertigen Karten (Phase 1: A2 LF5 Muster, dann LF4)
 const KK_SPRACHEN = { ar: 'Arabisch', uk: 'Ukrainisch', ru: 'Russisch', tr: 'Türkisch', fa: 'Persisch', sq: 'Albanisch', bg: 'Bulgarisch', es: 'Spanisch', so: 'Somali', am: 'Amharisch', ti: 'Tigrinya', ku: 'Kurdisch (Sorani)' };
 const KK_PERSONEN = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie/Sie'];
 const KK_ARTIKEL = ['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines'];
 const KK_GENUS = { der: 'maskulin', die: 'feminin', das: 'neutral' };
 
+// Verbformen-Gitter (B1): „werfen — du — Präsens“, „es regnet — Grundform“ -> Gruppe „werfen“ / „es regnet“
+const KK_VZ = /^(.+?) — ((?:ich|du|er\/sie\/es|wir|ihr|sie\/Sie|Präsens|Präteritum|Perfekt|Futur I|Grundform)\b.*)$/;
+function kkVerbGruppe(frage) { const m = KK_VZ.exec(String(frage || '')); return m ? m[1] : null; }
+function kkVerbRest(frage) { const m = KK_VZ.exec(String(frage || '')); return m ? m[2].replace(/\s*___\s*$/, '').replace(/:\s*$/, '') : String(frage || ''); }
 function korrekturLernfeld(testId) {
   const lf = (typeof CURRICULUM !== 'undefined' ? CURRICULUM : []).find(s => s.items.indexOf(testId) >= 0);
   return lf && KORREKTUR_LERNFELDER.indexOf(lf.id) >= 0 ? lf.id : null;
@@ -88,6 +92,12 @@ function korrekturSchluessel(testId, f) {
     m = /^koerper-(\d+)-[em]$/.exec(f.key); if (m) return 'koerper:' + m[1];
     m = /^satzbau-(\d+)-\d+$/.exec(f.key); if (m) return 'satzbau:' + m[1];
     m = /^(geg|farbe|praep|wa|vs|sb)-(\d+)$/.exec(f.key); if (m) return m[1] + ':' + m[2];
+    // B1 (14.11.2026): Verbtabelle und Verbformen-Gitter = eine Karte je Verb (statt einer je Feld)
+    const tb = /^b1_/.test(testId || '') && typeof TESTS !== 'undefined' && TESTS[testId];
+    m = tb && /^vt(\d+)-(\d+)-/.exec(f.key);
+    if (m) { const ab = (tb.abschnitte || [])[Number(m[1])], v = ab && ab.verben && ab.verben[Number(m[2])]; if (v) return 'vt:' + v.verb; }
+    m = tb && /^g(\d+)-(\d+)$/.exec(f.key);
+    if (m) { const ab = (tb.abschnitte || [])[Number(m[1])], it = ab && ab.items && ab.items[Number(m[2])], b = it && kkVerbGruppe(it.frage); if (b) return 'vz:' + m[1] + '-' + b; }
     return f.key;
   }
   const t = (typeof TESTS !== 'undefined' && TESTS[testId]) || {};
@@ -266,7 +276,10 @@ function korrekturAufgabe(testId, f, fehlerGruppe) {
   const it = /^teil\d$/.test(teil) ? (t[teil] || []).find(i => String(i.num) === nr) : null;
   const gb = grammatikBlock(testId), gm = gb && /^p(\d+):(\d+)$/.exec(key);
   if (gm) {   // Grammatik-Block: Aufgabe mit Anleitung, Satz mit Lösung in der Lücke
-    const p = gb.punkte.find(x => x.nr === Number(gm[1])), it = p && p.uebung.items[Number(gm[2])];
+    const p = gb.punkte.find(x => x.nr === Number(gm[1]));
+    let it = p && p.uebung.items[Number(gm[2])];
+    const par = f.parallel && window.PARALLEL && PARALLEL[testId] && [].concat(PARALLEL[testId][gm[1] + ':' + gm[2]] || [])[(f.parallel === true ? 1 : f.parallel) - 1];   // Wiederholung mit Parallelsatz (15.11.2026)
+    if (it && par) it = Object.assign({}, it, par);
     if (it) {
       const E = escapeHtml, loes = [].concat(it.antwort)[0], heft = /^\((im Heft|keine Antwort)\)$/.test(f.antwort || f.satz || '');
       const satz = it.frage.indexOf('___') >= 0 ? E(it.frage.split('→').pop().trim()).replace(/___/, `<span class="kk-luecke"><strong>${E(loes.split(' ')[0])}</strong></span>`) : E(it.frage);
@@ -303,7 +316,7 @@ function korrekturAufgabe(testId, f, fehlerGruppe) {
       const pers = g => Number((/-(\d+)$/.exec(g.key || '') || [])[1]);
       const falsch = new Set(fehlerGruppe.map(pers));
       return { html: `<p class="kk-frage"><strong>${escapeHtml(verb)}</strong> im ${teil === 'praesens' ? 'Präsens' : 'Perfekt'}</p><table class="kk-verb">${formen.map((form, i) =>
-        `<tr class="${falsch.has(i) ? 'kk-verb-falsch' : ''}"><th>${KK_PERSONEN[i]}</th><td>${escapeHtml(form)}</td><td>${falsch.has(i) ? '✗ ' + escapeHtml((fehlerGruppe.find(g => pers(g) === i) || {}).antwort || '') : ''}</td></tr>`).join('')}</table>`, deine: null, richtig: null, gruppe: true };
+        `<tr class="${falsch.has(i) ? 'kk-verb-falsch' : ''}"><th>${KK_PERSONEN[i]}</th><td>${escapeHtml([].concat(form).join(" / "))}</td><td>${falsch.has(i) ? '✗ ' + escapeHtml((fehlerGruppe.find(g => pers(g) === i) || {}).antwort || '') : ''}</td></tr>`).join('')}</table>`, deine: null, richtig: null, gruppe: true };
     }
     if (tab) return { html: `<p class="kk-frage"><strong>${escapeHtml(verb)}</strong> im Perfekt (ich)</p>`, deine: null, richtig: null };
   }
@@ -337,7 +350,8 @@ function korrekturAufgabe(testId, f, fehlerGruppe) {
 function korrekturKarteHtml(testId, daten, f, sprachen, gruppe) {
   gruppe = gruppe || [f];
   const key = korrekturSchluessel(testId, f);
-  const c = daten && daten.karten[testId] && daten.karten[testId][key];
+  let c = daten && daten.karten[testId] && daten.karten[testId][key];
+  if (c && f.parallel) c = { regel: c.regel, vok: c.vok, nurRegel: true, warum: ['Das war ein neuer Satz zur gleichen Regel. Schau dir die Regel noch einmal an.'], heft: 'Schreibe den richtigen Satz ganz in dein Heft.' };
   const A = korrekturAufgabe(testId, f, gruppe);
   const istSatz = f.satz != null;
   const antwort = istSatz ? f.satz : f.antwort, loesung = istSatz ? (f.loesung || f.vorschlag) : (f.loesung || f.korrektAntwort);
@@ -354,7 +368,7 @@ function korrekturKarteHtml(testId, daten, f, sprachen, gruppe) {
   if (c) {
     const schon = new Set();
     h += `<div class="kk-warum"><div class="kk-warum-kopf">Warum?</div>${c.warum.map(p => `<p>${kkBegriffe(kkInline(p), daten, schon)}</p>`).join('')}`;
-    sprachen.forEach(k => {
+    if (!c.nurRegel) sprachen.forEach(k => {
       const u = c.ueb && c.ueb[k];
       h += u ? `<div class="kk-sp-block" dir="auto"><div class="kk-sp-name">${KK_SPRACHEN[k]}</div>${u.map(p => `<p dir="auto">${kkInline(p)}</p>`).join('')}${typeof uebMeldenKnopf === 'function' ? uebMeldenKnopf('Korrektur-Karte ' + testId + ' ' + (key || ''), k, u.join(' ')) : ''}</div>`
         : `<div class="kk-sp-block kk-sp-fehlt">${KK_SPRACHEN[k]}: Diese Erklärung gibt es noch nicht in deiner Sprache.</div>`;
@@ -375,7 +389,7 @@ function korrekturListeHtml(testId, rv, daten, sprachen) {
   const gruppen = [], nachKey = {};
   alle.forEach(f => {   // gleiche Karte (z. B. mehrere Personen eines Verbs) nur einmal
     const k = korrekturSchluessel(testId, f);
-    const zus = k && /^(praesens|perfekt|besch|konj|steig|fa|fak|koerper|satzbau):/.test(k);
+    const zus = k && /^(praesens|perfekt|besch|konj|steig|fa|fak|koerper|satzbau|vt|vz):/.test(k);
     if (zus && nachKey[k]) { nachKey[k].push(f); return; }
     const g = [f]; gruppen.push(g); if (zus) nachKey[k] = g;
   });
@@ -392,7 +406,8 @@ function korrekturLuecken(testId, daten) {
   const gb = grammatikBlock(testId);
   if (gb) { gb.punkte.forEach(p => p.uebung.items.forEach((_, i) => { if (!k['p' + p.nr + ':' + i]) fehlt.push('p' + p.nr + ':' + i); })); return fehlt; }
   korrekturLTSchluessel(t).forEach(x => { if (!k[x]) fehlt.push(x); });
-  (t.abschnitte || []).forEach((ab, ai) => (ab.items || []).forEach((_, ii) => { if (!k['g' + ai + '-' + ii]) fehlt.push('g' + ai + '-' + ii); }));
+  (t.abschnitte || []).forEach((ab, ai) => (ab.items || []).forEach((_, ii) => { const x = korrekturSchluessel(testId, { key: 'g' + ai + '-' + ii }); if (!k[x] && fehlt.indexOf(x) < 0) fehlt.push(x); }));
+  (t.abschnitte || []).filter(a => a.art === 'verbtabelle').forEach(a => a.verben.forEach(v => { if (!k['vt:' + v.verb]) fehlt.push('vt:' + v.verb); }));   // B1
   (t.abschnitte || []).filter(a => a.art === 'konjugation').forEach(a => (a.gruppen || []).forEach(g => g.verbs.forEach(v => { if (!k['konj:' + v]) fehlt.push('konj:' + v); })));   // Tests mit Abschnitten (A2 Lesen)
   (t.bereiche || []).forEach((b, bi) => b.pool.forEach((_, i) => { if (!k['b' + (bi + 1) + ':' + i]) fehlt.push('b' + (bi + 1) + ':' + i); }));
   return fehlt;
@@ -421,6 +436,24 @@ function korrekturAufgabeLT(t, teil, nr, f, gruppe) {
     return { html: `<p class="kk-frage"><strong>${E(nr)}</strong> im Präsens</p><table class="kk-verb">${g.forms[nr].map((form, k) =>
       `<tr class="${falsch.has(k) ? 'kk-verb-falsch' : ''}"><th>${KK_PERSONEN[k]}</th><td>${E([].concat(form).join(' / '))}</td><td>${falsch.has(k) ? '✗ ' + E((gruppe.find(x => pers(x) === k) || {}).antwort || '') : ''}</td></tr>`).join('')}</table>`,
       deine: null, richtig: null, gruppe: true };
+  }
+  if (teil === 'vt') {   // B1-Verbtabelle: ganze Tabelle, falsche Felder markiert
+    const ab = (t.abschnitte || []).find(a => a.art === 'verbtabelle' && a.verben.some(v => v.verb === nr)), v = ab && ab.verben.find(x => x.verb === nr);
+    if (v) {
+      const falsch = {}; gruppe.forEach(g => { const m = /-(p\d|perfekt|futur)$/.exec(g.key || ''); if (m) falsch[m[1]] = g.antwort; });
+      const z = (lab, rk, liste, vorgabe) => `<tr class="${rk in falsch ? 'kk-verb-falsch' : ''}"><th>${E(lab)}</th><td>${E(vorgabe || [].concat(liste)[0])}</td><td>${rk in falsch ? '✗ ' + E(falsch[rk] || '') : ''}</td></tr>`;
+      return { html: `<p class="kk-frage"><strong>${E(v.verb)}</strong></p><table class="kk-verb">${KK_PERSONEN.map((p, k) => z(p, 'p' + k, v.praesens[k])).join('')}${z('Perfekt', 'perfekt', v.perfekt, v.vorgegeben && v.vorgegeben.perfekt)}${z('Futur I', 'futur', v.futur, v.vorgegeben && v.vorgegeben.futur)}</table>`,
+        deine: null, richtig: null, gruppe: true };
+    }
+  }
+  if (teil === 'vz') {   // B1-Verbformen-Gitter: alle Felder des Verbs, falsche markiert
+    const m = /^(\d+)-(.+)$/.exec(nr || ''), ab = m && (t.abschnitte || [])[Number(m[1])];
+    if (ab) {
+      const falsch = {}; gruppe.forEach(g => { falsch[g.key] = g.antwort; });
+      const zeilen = (ab.items || []).map((it, ii) => ({ it, key: 'g' + m[1] + '-' + ii })).filter(x => kkVerbGruppe(x.it.frage) === m[2]);
+      return { html: `<p class="kk-frage"><strong>${E(m[2])}</strong></p><table class="kk-verb">${zeilen.map(x => `<tr class="${x.key in falsch ? 'kk-verb-falsch' : ''}"><th>${E(kkVerbRest(x.it.frage))}</th><td>${E([].concat(x.it.antwort)[0])}</td><td>${x.key in falsch ? '✗ ' + E(falsch[x.key] || '') : ''}</td></tr>`).join('')}</table>`,
+        deine: null, richtig: null, gruppe: true };
+    }
   }
   if (teil === 'geg' && t.gegenteile && t.gegenteile[i]) return { html: `<p class="kk-frage">Finde das Gegenteil: <strong>${E(t.gegenteile[i].word)}</strong> → …</p>`, deine: null, richtig: null };
   if (teil === 'steig' && t.steigern && t.steigern[i]) {

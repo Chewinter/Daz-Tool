@@ -176,7 +176,7 @@ registerTests({
     "art": "eingabe",
     "items": [
      {
-      "frage": "Schreiben Sie einen Brief an den Weihnachtsmann.\nSchreiben Sie etwas zu folgenden Punkten:\n• Der Grund für Ihren Brief\n• Bitte um etwas für dich\n• Bitte um etwas für deine Familie\n• Bitten Sie um etwas für alle Menschen auf der Welt\n• Was wirst du tun, wenn er deine Bitte nicht erfüllen kann?",
+      "frage": "Schreiben Sie einen Brief an den Weihnachtsmann.\nSchreiben Sie etwas zu folgenden Punkten:\n• Der Grund für Ihren Brief\n• Bitte um etwas für Sie selbst\n• Bitte um etwas für Ihre Familie\n• Bitte um etwas für alle Menschen auf der Welt\n• Was werden Sie tun, wenn er Ihre Bitte nicht erfüllen kann?",
       "manuell": true,
       "lang": true,
       "punkte": 10

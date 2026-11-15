@@ -515,7 +515,7 @@ async function openActivity(actId, ansehenAbgabe) {
     document.getElementById('actBody').innerHTML = '<p class="hint">Lädt …</p>';
     if (grammatikAnsehen) { buildGrammatikblock(a, { gesperrt: {}, daten: {}, hinweis: '', teilweise: false }); ansehenGrammatikFuellen(a); return; }
     const wiederholung = await ermittleGrammatikWiederholungsfilter(actId, currentActivityName, a);
-    buildGrammatikblock(a, wiederholung);
+    buildGrammatikblock(mitParallelsaetzen(a, actId, wiederholung), wiederholung);
     grammatikAutosaveStarten();
     if (!wiederholung.teilweise) restoreGrammatikProgressIfAny(actId, currentActivityName);
     else {
@@ -565,7 +565,7 @@ async function ermittleGrammatikWiederholungsfilter(id, name, a) {
         gesperrt2[p.nr] = new Set(p.uebung.items.map((_, ii) => ii).filter(ii => !wrongIdx.has(ii)));
       });
       return {
-        gesperrt: gesperrt2, daten: daten2, teilweise: true,
+        gesperrt: gesperrt2, daten: daten2, teilweise: true, vorher: sub2.teilDetails || [],
         hinweis: `<p style="color:var(--warn); font-size:14px;">Deine Lehrkraft möchte, dass du nur die ${wrongCount} markierte${wrongCount === 1 ? '' : 'n'} Aufgabe${wrongCount === 1 ? '' : 'n'} wiederholst — der Rest ist schon eingetragen.</p>`,
       };
     }
@@ -590,7 +590,7 @@ async function ermittleGrammatikWiederholungsfilter(id, name, a) {
     });
     const nurDiese = alleNummern.filter(nr => ausgewaehlt.has(nr)).join(', ');
     return {
-      gesperrt, daten, teilweise: true,
+      gesperrt, daten, teilweise: true, vorher: sub.teilDetails || [],
       hinweis: `<p style="color:var(--warn); font-size:14px;">Deine Lehrkraft möchte, dass du diesmal nur Aufgabe ${nurDiese} wiederholst — der Rest ist schon eingetragen.</p>`,
     };
   } catch (e) {
@@ -621,17 +621,17 @@ function buildGrammatikblock(a, wiederholung) {
         <div class="grammatik-nr">${p.nr}</div>
         <div class="grammatik-inhalt">
           <h3>${escapeHtml(p.titel)}</h3>
-          <div class="grammatik-text">${escapeHtml(p.erklaerung).replace(/\n/g, '<br>')}</div>
+          <div class="grammatik-text">${escapeHtml(p.erklaerung).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</div>
         </div>
       </div>
       <div class="grammatik-uebung">
         <div class="grammatik-uebung-titel">✎ Aufgabe ${p.nr}${gesperrtGanz ? ' <span class="locked-tag">bereits erledigt</span>' : ''}</div>
-        <p class="hint" style="margin-top:0;">${escapeHtml(p.uebung.anleitung)}</p>
-    `;
+    ` + (p.heft && !window.GRAMMATIK_HEFT_AUS ? '' : `<p class="hint auftrag">${escapeHtml(p.uebung.anleitung)}</p>`);   // Heft-Aufgabe: Anleitung steht im „Ins Heft“-Kasten
     if (p.heft && !window.GRAMMATIK_HEFT_AUS) {   // Heft-Aufgabe: Sätze ins Heft schreiben (Grammatik-Hybrid 02.11.2026; HEFT_AUS nur für ältere Prüfungen)
       const offen = p.uebung.items.map((item, ii) => ({ item, ii })).filter(x => !istGesperrt(gesperrtInfo, x.ii));
-      html += `<div class="blatt-auftrag wo-heft gb-heft">${WO_SYMBOL.heft}<p><strong class="blatt-wo">Ins Heft:</strong> Schreibe die Aufgabe ${p.nr} in dein Heft: jeden Satz ganz und mit Nummer. Deine Lehrkraft schaut sie im Heft an.</p></div>`
-        + (offen.every(x => /^Satz \d+$/.test(x.item.frage)) ? `<p class="hint">Schreibe ${offen.length} ${offen.length === 1 ? 'Satz' : 'Sätze'} (mit Nummern).</p></div>`   // freie Sätze: keine Liste „Satz 1, Satz 2 …“
+      const frei = offen.every(x => /^Satz \d+$/.test(x.item.frage));   // freie Sätze: keine Liste „Satz 1, Satz 2 …“
+      html += `<div class="blatt-auftrag wo-heft gb-heft">${WO_SYMBOL.heft}<p><strong class="blatt-wo">Ins Heft:</strong> ${escapeHtml(p.uebung.anleitung)} Schreibe ${frei ? `${offen.length} ${offen.length === 1 ? 'Satz' : 'Sätze'} – ` : ''}jeden Satz ganz und mit Nummer. Deine Lehrkraft schaut sie im Heft an.</p></div>`
+        + (frei ? `</div>`   // freie Sätze: keine Liste „Satz 1, Satz 2 …“
         : (opts => opts.length ? `<div class="blatt-blasen gb-heft-auswahl"><span class="blatt-blase">${opts.map(o => escapeHtml(o)).join(' • ')}</span></div>` : '')(   // Auswahl-Aufgaben: Möglichkeiten zum Abschreiben zeigen
             [...new Set(p.uebung.items.flatMap(i => i.optionen || []))])
           + `<ol class="blatt-saetze gb-heft-liste">${offen.map(x => `<li value="${x.ii + 1}">${escapeHtml(x.item.frage)}</li>`).join('')}</ol></div>`);
@@ -752,6 +752,7 @@ async function submitGrammatikblock(a) {
     raState[p.nr] = antworten;
   });
 
+  teilDetails.forEach(d => { const p = a.punkte.find(x => x.nr === d.punktNr), it = p && p.uebung.items[d.itemIdx]; if (it && it.parallel) d.parallel = it.parallel; });
   const submission = {
     name: currentActivityName, testId: currentActivityId, testTitle: a.title,
     timestamp: new Date().toISOString(), isGrammatikblock: true, mitHeft: a.punkte.some(p => p.heft),
@@ -819,7 +820,7 @@ function buildDomino(a) {
     }).join('<span class="domino-link">→</span>');
 
     let html = `
-      <p class="hint">Tippe einen Stein an, der mit „<strong>${done ? 'ZIEL' : openEnd}</strong>" zusammenpasst${a.passtText != null ? a.passtText : ' (Gegenteil)'}. Beide Seiten eines Steins kannst du nutzen.</p>
+      <p class="hint auftrag">Tippe einen Stein an, der mit „<strong>${done ? 'ZIEL' : openEnd}</strong>" zusammenpasst${a.passtText != null ? a.passtText : ' (Gegenteil)'}. Beide Seiten eines Steins kannst du nutzen.</p>
       <div class="domino-board"><div class="domino-track">${boardHtml}</div></div>
     `;
 
@@ -916,7 +917,7 @@ function buildQuartett(a) {
     }).join('');
 
     let html = `
-      <p class="hint">Finde die 4 zusammengehörigen Karten (Positiv, Komparativ, Superlativ, Gegenteil) und sammle die Familie.</p>
+      <p class="hint auftrag">Finde die 4 zusammengehörigen Karten (Positiv, Komparativ, Superlativ, Gegenteil) und sammle die Familie.</p>
       ${collected.length ? `<div class="quartett-collected-row">${collectedHtml}</div>` : ''}
     `;
 
@@ -1046,7 +1047,7 @@ function buildBrettspiel(a) {
   function render() {
     const done = position >= feldAnzahl;
     if (done) markActivityDone(currentActivityId);
-    let html = `<p class="hint">Ziehe eine Karte, bilde den Satz und würfle bei richtiger Antwort weiter.</p>`;
+    let html = `<p class="hint auftrag">Ziehe eine Karte, bilde den Satz und würfle bei richtiger Antwort weiter.</p>`;
     html += renderSpielbrett(feldAnzahl, position);
 
     if (done) {
@@ -1173,7 +1174,7 @@ function buildSchlangenbauen(a) {
 
   function render() {
     let html = `
-      <p class="hint">Ziehe drei Karten und bilde daraus einen Perfekt-Satz.</p>
+      <p class="hint auftrag">Ziehe drei Karten und bilde daraus einen Perfekt-Satz.</p>
       <div class="quiz-stapel-info"><span>Richtige Sätze: ${gesammelt} 🐍</span></div>
     `;
     if (!runde) {
@@ -1296,10 +1297,10 @@ function buildWortarten(a) {
   body.innerHTML = `
     <div id="wortartenSortier"></div>
     <div class="section-label">Artikel &amp; Plural</div>
-    <p class="hint">Ergänze bestimmten Artikel, unbestimmten Artikel und Plural.</p>
+    <p class="hint auftrag">Ergänze bestimmten Artikel, unbestimmten Artikel und Plural.</p>
     <div id="artikelTabelle"></div>
     <div class="section-label">Verben bestimmen</div>
-    <p class="hint">Bestimme die richtige Verbform.</p>
+    <p class="hint auftrag">Bestimme die richtige Verbform.</p>
     <div id="verbenBestimmen"></div>
     <button class="btn full" id="wortartenFertigBtn" style="margin-top:18px;">Fertig ✓</button>
   `;
@@ -1330,7 +1331,7 @@ function buildWortartenSortier(a) {
     }).join('');
 
     mount.innerHTML = `
-      <p class="hint">Tippe zuerst ein Wort an, dann die passende Wortart.</p>
+      <p class="hint auftrag">Tippe zuerst ein Wort an, dann die passende Wortart.</p>
       <div class="wortarten-pool">${poolHtml || '<span style="color:var(--good); font-weight:600;">Alle Wörter zugeordnet! 🎉</span>'}</div>
       <div class="wortarten-buckets">${bucketsHtml}</div>
     `;
@@ -1508,6 +1509,7 @@ async function startTest(testId, name, ansehenAbgabe) {
   if (isAbschluss) {
     abschlussState = { punkte: 0, felderGesamt: 0, felderBeantwortet: 0 };
     ABSCHLUSS_BUILDER[t.type](t);
+    auftragsKaesten(document.getElementById('abschlussBody'));   // Aufgabenstellung im Auftrag-Kasten (Gesamt-Prüfung 5.2)
     teilweiseGesperrt = testAnsehen ? false : await wendeAbschlussWiederholungAn(t, testId, name);
   } else if (isEingangstest) {
     buildEingangstest(t);
@@ -1529,6 +1531,7 @@ async function startTest(testId, name, ansehenAbgabe) {
   }
   setzeTeilHinweis('teil1sec', t.teil1Hint);
   setzeTeilHinweis('teil2sec', t.teil2Hint);
+  baueSprungleiste();
   updateProgress();
   document.getElementById('saveLaterBtn').classList.toggle('hidden', isEingangstest);
   if (testAnsehen) ansehenTestFuellen(testId, name);
@@ -1760,6 +1763,11 @@ function buildTeil3(items, gesperrt, vorherigeDaten) {
   sec.classList.remove('hidden');
   const wrap = document.getElementById('teil3items');
   wrap.innerHTML = "";
+  const GANZ = /\s*Antworte mit einem ganzen Satz\.?/;
+  const sec3hint = sec.querySelector('p.hint'); if (sec3hint.dataset.standard === undefined) sec3hint.dataset.standard = sec3hint.textContent;
+  sec3hint.textContent = sec3hint.dataset.standard + (items.some(i => GANZ.test(i.word)) ? ' Bei Fragen: Antworte mit einem ganzen Satz.' : '');
+  const orig = {}; items.forEach(i => { orig[i.num] = i; });   // Prüfung und Abgabe mit dem Original-Wortlaut
+  items = items.map(i => GANZ.test(i.word) ? Object.assign({}, i, { word: i.word.replace(GANZ, '') }) : i);
   items.forEach(item => {
     const div = document.createElement('div');
     div.className = 'item';
@@ -1796,8 +1804,8 @@ function buildTeil3(items, gesperrt, vorherigeDaten) {
       if (testState.teil3[item.num] && testState.teil3[item.num].satz === vollerSatz) return; // schon geprüft
       // Bewusst KEIN sichtbares Feedback während des Tests. Geprüft wird nach festen Regeln (pruefeTeil3): eindeutig falsch,
       // eindeutig richtig oder unklar (null) — Unklares und jedes Urteil kann die Lehrkraft in der Bewertung ändern.
-      const pr = pruefeTeil3(item, vollerSatz);
-      testState.teil3[item.num] = { checked: true, word: item.word, pronomen: item.pronomen, satz: vollerSatz, korrekt: pr.korrekt, feedback: 'Automatische Prüfung: ' + pr.grund, verbesserung: '' };
+      const pr = pruefeTeil3(orig[item.num] || item, vollerSatz);
+      testState.teil3[item.num] = { checked: true, word: (orig[item.num] || item).word, pronomen: item.pronomen, satz: vollerSatz, korrekt: pr.korrekt, feedback: 'Automatische Prüfung: ' + pr.grund, verbesserung: '' };
       feedback.className = 'feedback';
       feedback.textContent = '';
       updateProgress();
@@ -2319,7 +2327,7 @@ function buildMemory(a) {
   function render() {
     const fertig = gefunden === anzahl;
     if (fertig) markActivityDone(currentActivityId);
-    let html = `<p class="hint">${escapeHtml(a.hinweis || 'Decke zwei Karten auf. Finde alle Paare!')}</p>
+    let html = `<p class="hint auftrag">${escapeHtml(a.hinweis || 'Decke zwei Karten auf. Finde alle Paare!')}</p>
       <div class="quiz-stapel-info"><span>Gefunden: ${gefunden} von ${anzahl}</span></div>`;
     if (fertig) {
       html += `<div class="domino-done"><div class="big-icon">🏆</div><h2 style="font-family:Georgia,serif;">Alle Paare gefunden!</h2><button class="btn" id="memNeu">Nochmal spielen</button></div>`;
@@ -2377,7 +2385,7 @@ function buildWortbauen(a) {
       return;
     }
     const wort = reihe[pos], laenge = Array.from(wort).length, ok = meldung.startsWith('✓');
-    body.innerHTML = `<p class="hint">${escapeHtml(a.hinweis || 'Lege das Wort. Tippe die Buchstaben in der richtigen Reihenfolge.')}</p>
+    body.innerHTML = `<p class="hint auftrag">${escapeHtml(a.hinweis || 'Lege das Wort. Tippe die Buchstaben in der richtigen Reihenfolge.')}</p>
       <div class="quiz-stapel-info"><span>Wort ${pos + 1} von ${reihe.length}</span><span>Richtig beim 1. Mal: ${erstVersuch}</span></div>
       <div class="wb-vorlage">${escapeHtml(wort)}</div>
       <div class="wb-antwort">${Array.from({ length: laenge }, (_, i) => `<span class="wb-slot">${gewaehlt[i] ? tileInhalt(gewaehlt[i].ch) : ''}</span>`).join('')}</div>
@@ -2425,7 +2433,7 @@ function buildDreier(a) {
   function render() {
     const fertig = gefunden === anzahl;
     if (fertig) markActivityDone(currentActivityId);
-    let html = `<p class="hint">${escapeHtml(a.hinweis || ('Finde immer ' + gr + ' Karten, die zusammengehören.'))}</p>
+    let html = `<p class="hint auftrag">${escapeHtml(a.hinweis || ('Finde immer ' + gr + ' Karten, die zusammengehören.'))}</p>
       <div class="quiz-stapel-info"><span>Gefunden: ${gefunden} von ${anzahl}</span></div>`;
     if (fertig) {
       html += `<div class="domino-done"><div class="big-icon">🏆</div><h2 style="font-family:Georgia,serif;">Alle Gruppen gefunden!</h2><button class="btn" id="drNeu">Nochmal spielen</button></div>`;
@@ -2477,7 +2485,7 @@ function buildLesespur(a) {
       return;
     }
     if (k.sackgasse) {
-      body.innerHTML = `<p class="hint">${escapeHtml(a.hinweis || '')}</p>
+      body.innerHTML = `<p class="hint auftrag">${escapeHtml(a.hinweis || '')}</p>
         <div class="lesespur-fortschritt">Station ${pfad.length}</div>
         ${karteHtml}
         <div class="lesespur-station lesespur-sackgasse"><p class="lesespur-text">${escapeHtml(k.text)}</p></div>
@@ -2485,7 +2493,7 @@ function buildLesespur(a) {
       document.getElementById('lsZurueck').addEventListener('click', () => { fehlversuche++; aktuell = k.zurueck; pfad.pop(); render(); });
       return;
     }
-    body.innerHTML = `<p class="hint">${escapeHtml(a.hinweis || '')}</p>
+    body.innerHTML = `<p class="hint auftrag">${escapeHtml(a.hinweis || '')}</p>
       <div class="lesespur-fortschritt">Station ${pfad.length}</div>
       ${karteHtml}
       <div class="lesespur-station"><p class="lesespur-text">${escapeHtml(k.text)}</p></div>
@@ -2568,7 +2576,7 @@ function buildVierseitenpuzzle(a) {
       document.getElementById('vspStufe').addEventListener('click', () => neuesSpiel(stufe === 'einfach' ? 'schwer' : 'einfach'));
       return;
     }
-    let h = `<p class="hint">${escapeHtml(a.hinweis || '')}</p>
+    let h = `<p class="hint auftrag">${escapeHtml(a.hinweis || '')}</p>
       <div class="vsp-stufen">
         <button class="btn small ${stufe === 'einfach' ? '' : 'secondary'}" data-stufe="einfach">Einfach</button>
         <button class="btn small ${stufe === 'schwer' ? '' : 'secondary'}" data-stufe="schwer">Schwer</button></div>
@@ -3893,4 +3901,51 @@ function meldeUebersetzung(b, wort, sp, text) {
     imHintergrundSenden([{ key: `uebmeldung:${Date.now()}:${slug(name)}`, value: JSON.stringify({ wort, sprache: sp, spracheName: SPRACHEN[sp] || sp,
       text: text || '', blatt: (b && b.id) || '', name, am: new Date().toISOString() }) }]);
   } catch (e) { /* Speicher nicht verfügbar */ }
+}
+
+// ---- Sprungleiste (Gesamt-Prüfung 5.2, Lukas 15.11.2026) ----
+function baueSprungleiste() {
+  const bar = document.querySelector('#view-test .progress-bar'); if (!bar) return;
+  let nav = document.getElementById('sprungLeiste');
+  if (!nav) { nav = document.createElement('nav'); nav.id = 'sprungLeiste'; nav.className = 'sprung-leiste'; nav.setAttribute('aria-label', 'Zu einem Teil springen'); bar.appendChild(nav); }
+  const ziele = [], abs = document.getElementById('abschlussSec');
+  if (abs && !abs.classList.contains('hidden')) abs.querySelectorAll('h2.auftrag-nr').forEach((h, i) => ziele.push([String(i + 1), h]));
+  else ['teil1sec', 'teil2sec', 'teil3sec', 'teil4sec'].forEach((id, i) => { const s = document.getElementById(id); if (s && !s.classList.contains('hidden')) ziele.push([String(i + 1), s]); });
+  nav.innerHTML = ''; nav.hidden = ziele.length < 2;
+  if (nav.hidden) return;
+  nav.insertAdjacentHTML('beforeend', `<span class="sprung-wort">${abs && !abs.classList.contains('hidden') ? 'Aufgabe' : 'Teil'}</span>`);
+  ziele.forEach(([t, el]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sprung-knopf'; b.textContent = t;
+    b.addEventListener('click', () => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 8, behavior: 'smooth' }));
+    nav.appendChild(b);
+  });
+}
+
+// ---- Parallelsätze in der Grammatik-Wiederholung (15.11.2026) ----
+function mitParallelsaetzen(a, id, wdh) {
+  const P = (window.PARALLEL || {})[id];
+  if (!P || !wdh || !wdh.teilweise) return a;
+  let n = 0;
+  const punkte = a.punkte.map(p => {
+    const g = (wdh.gesperrt || {})[p.nr];
+    if (g === true) return p;
+    const items = p.uebung.items.map((it, ii) => {
+      const varianten = [].concat(P[p.nr + ':' + ii] || []);
+      if (!varianten.length || istGesperrt(g, ii)) return it;
+      // Gestuft (15.11.2026): Original -> Parallelsatz 1 -> Parallelsatz 2 -> wieder Original. Stufe aus der letzten Abgabe.
+      const alt = (wdh.vorher || []).find(d => d.punktNr === p.nr && d.itemIdx === ii);
+      const vorStufe = alt && alt.parallel ? (alt.parallel === true ? 1 : Number(alt.parallel)) : 0;
+      const stufe = (vorStufe + 1) % (varianten.length + 1);
+      if (!stufe) return it;
+      const x = varianten[stufe - 1];
+      n++;
+      const neu = Object.assign({}, it, { frage: x.frage, antwort: x.antwort, parallel: stufe });
+      ['optionen', 'woerter', 'anfang'].forEach(k => { if (k in x) neu[k] = x[k]; });
+      return neu;
+    });
+    return Object.assign({}, p, { uebung: Object.assign({}, p.uebung, { items }) });
+  });
+  if (!n) return a;
+  wdh.hinweis = (wdh.hinweis || '') + `<p class="hint auftrag">Du bekommst ${n === 1 ? 'einen neuen Satz' : n + ' neue Sätze'} zur gleichen Regel. Lies die Erklärung noch einmal genau.</p>`;
+  return Object.assign({}, a, { punkte });
 }

@@ -676,7 +676,7 @@ registerActivities({
     "antwort": "Ich bürste mir die Haare."
    },
    {
-    "frage": "Mit was putzt du dir die Zähne?",
+    "frage": "Womit putzt du dir die Zähne?",
     "antwort": "mit der Zahnbürste und der Zahnpasta"
    },
    {
@@ -688,11 +688,11 @@ registerActivities({
     "antwort": "mit den Lippen"
    },
    {
-    "frage": "Mit was fühlt man?",
+    "frage": "Womit fühlt man?",
     "antwort": "mit der Haut"
    },
    {
-    "frage": "Mit was seifst du dir den Körper ein?",
+    "frage": "Womit seifst du dir den Körper ein?",
     "antwort": "mit dem Duschgel / mit der Seife"
    },
    {

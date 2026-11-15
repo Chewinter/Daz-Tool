@@ -1365,12 +1365,12 @@ registerTests({
    },
    {
     "num": 10,
-    "vor": "Futur I von dürfen: Ich werde lange schlafen",
-    "nach": ".",
+    "vor": "Futur I: Ich",
+    "nach": "lange schlafen dürfen.",
     "options": [
-     "darf",
-     "dürfen",
-     "gedurft"
+     "wird",
+     "werde",
+     "werden"
     ],
     "correct": 1
    }
@@ -2476,13 +2476,17 @@ registerTests({
      {
       "frage": "Mama backt Kuchen.",
       "antwort": [
-       "Der Kuchen wird von Mama gebacken."
+       "Der Kuchen wird von Mama gebacken.",
+       "Kuchen wird von Mama gebacken.",
+       "Kuchen werden von Mama gebacken.",
+       "Die Kuchen werden von Mama gebacken."
       ]
      },
      {
       "frage": "Die Kinder fahren Skateboards.",
       "antwort": [
-       "Die Skateboards werden von den Kindern gefahren."
+       "Die Skateboards werden von den Kindern gefahren.",
+       "Skateboards werden von den Kindern gefahren."
       ]
      },
      {
@@ -2503,13 +2507,17 @@ registerTests({
      {
       "frage": "Mama backt Kuchen.",
       "antwort": [
-       "Der Kuchen ist von Mama gebacken worden."
+       "Der Kuchen ist von Mama gebacken worden.",
+       "Kuchen ist von Mama gebacken worden.",
+       "Kuchen sind von Mama gebacken worden.",
+       "Die Kuchen sind von Mama gebacken worden."
       ]
      },
      {
       "frage": "Die Kinder fahren Skateboards.",
       "antwort": [
-       "Die Skateboards sind von den Kindern gefahren worden."
+       "Die Skateboards sind von den Kindern gefahren worden.",
+       "Skateboards sind von den Kindern gefahren worden."
       ]
      },
      {
@@ -2530,13 +2538,17 @@ registerTests({
      {
       "frage": "Mama backt Kuchen.",
       "antwort": [
-       "Der Kuchen wird von Mama gebacken werden."
+       "Der Kuchen wird von Mama gebacken werden.",
+       "Kuchen wird von Mama gebacken werden.",
+       "Kuchen werden von Mama gebacken werden.",
+       "Die Kuchen werden von Mama gebacken werden."
       ]
      },
      {
       "frage": "Die Kinder fahren Skateboards.",
       "antwort": [
-       "Die Skateboards werden von den Kindern gefahren werden."
+       "Die Skateboards werden von den Kindern gefahren werden.",
+       "Skateboards werden von den Kindern gefahren werden."
       ]
      },
      {

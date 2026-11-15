@@ -375,7 +375,12 @@ registerTests({
    {
     "num": 37,
     "word": "lustig",
-    "correct": "unlustig"
+    "correct": "unlustig",
+    "akzeptiert": [
+     "ernst",
+     "langweilig",
+     "traurig"
+    ]
    },
    {
     "num": 38,
@@ -1044,7 +1049,10 @@ registerTests({
     ],
     "forms": {
      "basteln": [
-      "bastle",
+      [
+       "bastle",
+       "bastele"
+      ],
       "bastelst",
       "bastelt",
       "basteln",
@@ -6374,12 +6382,27 @@ registerTests({
        "sitzen"
       ],
       "perfekt": [
-       "bin gesessen",
-       "bist gesessen",
+       [
+        "bin gesessen",
+        "habe gesessen"
+       ],
+       [
+        "bist gesessen",
+        "hast gesessen"
+       ],
        "ist gesessen",
-       "sind gesessen",
-       "seid gesessen",
-       "sind gesessen"
+       [
+        "sind gesessen",
+        "haben gesessen"
+       ],
+       [
+        "seid gesessen",
+        "habt gesessen"
+       ],
+       [
+        "sind gesessen",
+        "haben gesessen"
+       ]
       ]
      }
     }
@@ -6400,12 +6423,27 @@ registerTests({
        "stehen"
       ],
       "perfekt": [
-       "bin gestanden",
+       [
+        "bin gestanden",
+        "habe gestanden"
+       ],
        "bist gestanden",
-       "ist gestanden",
-       "sind gestanden",
-       "seid gestanden",
-       "sind gestanden"
+       [
+        "ist gestanden",
+        "hat gestanden"
+       ],
+       [
+        "sind gestanden",
+        "haben gestanden"
+       ],
+       [
+        "seid gestanden",
+        "habt gestanden"
+       ],
+       [
+        "sind gestanden",
+        "haben gestanden"
+       ]
       ]
      },
      "sterben": {

@@ -25,6 +25,10 @@ registerActivities(
       {
        "frage": "ich · jeden Morgen · um sieben · dusche",
        "antwort": "Ich dusche jeden Morgen um sieben."
+      },
+      {
+       "frage": "am Wochenende · wir · lange · schlafen",
+       "antwort": "Am Wochenende schlafen wir lange."
       }
      ]
     },
@@ -49,6 +53,10 @@ registerActivities(
       {
        "frage": "du / heute Abend / mitkommen (Frage)",
        "antwort": "Kommst du heute Abend mit?"
+      },
+      {
+       "frage": "Der Film fängt um acht Uhr ___. (anfangen)",
+       "antwort": "an"
       }
      ]
     },
@@ -73,6 +81,10 @@ registerActivities(
       {
        "frage": "Bedank ___ bitte bei deiner Oma!",
        "antwort": "dich"
+      },
+      {
+       "frage": "Er wäscht ___ die Hände.",
+       "antwort": "sich"
       }
      ]
     },
@@ -97,6 +109,10 @@ registerActivities(
       {
        "frage": "Ihr ___ noch Hausaufgaben machen. (müssen)",
        "antwort": "müsst"
+      },
+      {
+       "frage": "Er ___ heute ins Kino gehen. (wollen)",
+       "antwort": "will"
       }
      ]
     },
@@ -105,7 +121,7 @@ registerActivities(
    {
     "nr": 5,
     "titel": "Vorschläge machen",
-    "erklaerung": "Man kann einen Vorschlag mit einer Frage machen: Spielen wir Tennis? Warum gehst du nicht spazieren?\nOder mit einem Imperativ + doch: Geht doch in den Park! Back doch einen Kuchen!\nDer Imperativ allein kann unhöflich klingen; mit doch klingt der Vorschlag milder.",
+    "erklaerung": "Man kann einen Vorschlag mit einer Frage machen: Gehen wir schwimmen? Warum fährst du nicht Rad?\nOder mit einem Imperativ + doch: Kommt doch mit! Ruf doch Oma an!\nDer Imperativ allein kann unhöflich klingen; mit doch klingt der Vorschlag milder.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde einen Vorschlag wie angegeben.",
@@ -121,6 +137,10 @@ registerActivities(
       {
        "frage": "Tennis spielen (wir, als Frage)",
        "antwort": "Spielen wir Tennis?"
+      },
+      {
+       "frage": "ein Eis essen (du, Imperativ + doch)",
+       "antwort": "Iss doch ein Eis!"
       }
      ]
     },
@@ -155,6 +175,10 @@ registerActivities(
        "frage": "Groß oder klein? Elsas liebstes Hobby ist (kochen/Kochen).",
        "antwort": "Kochen",
        "exakt": true
+      },
+      {
+       "frage": "Groß oder klein? Am Abend (lesen/Lesen) wir gern.",
+       "antwort": "lesen"
       }
      ]
     },
@@ -179,6 +203,10 @@ registerActivities(
       {
        "frage": "Wir haben ___ ___ den Ausflug entschieden. (für)",
        "antwort": "uns für"
+      },
+      {
+       "frage": "Du ärgerst ___ ___ den Regen. (über)",
+       "antwort": "dich über"
       }
      ]
     },
@@ -187,7 +215,7 @@ registerActivities(
    {
     "nr": 3,
     "titel": "Wiederholung: Personalpronomen im Dativ",
-    "erklaerung": "ich→mir, du→dir, er→ihm, es→ihm, sie→ihr, wir→uns, ihr→euch, sie→ihnen, Sie→Ihnen",
+    "erklaerung": "ich→mir, du→dir, er→ihm, es→ihm, sie→ihr, wir→uns, ihr→euch, sie→ihnen, Sie→Ihnen\nBeispiel: Ich helfe **dir**. Wir zeigen **ihnen** den Park.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ersetze das Dativ-Objekt durch das passende Personalpronomen.",
@@ -203,6 +231,10 @@ registerActivities(
       {
        "frage": "Wir helfen den Kindern. → Wir helfen ___.",
        "antwort": "ihnen"
+      },
+      {
+       "frage": "Ich zeige der Lehrerin das Heft. → Ich zeige ___ das Heft.",
+       "antwort": "ihr"
       }
      ]
     },
@@ -211,7 +243,7 @@ registerActivities(
    {
     "nr": 4,
     "titel": "Partizip II der trennbaren Verben",
-    "erklaerung": "Bei trennbaren Verben kommt das ge- zwischen Vorsilbe und Verbstamm:\ngekommen → mitgekommen, zurückgekommen\ngekauft → eingekauft",
+    "erklaerung": "Bei trennbaren Verben kommt das ge- zwischen Vorsilbe und Verbstamm:\ngespielt → **mitgespielt**\ngeschrieben → **aufgeschrieben**\nBeispiel: Wir haben **mitgespielt**.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde das Partizip II.",
@@ -238,7 +270,7 @@ registerActivities(
    {
     "nr": 5,
     "titel": "Modalverben im Präteritum",
-    "erklaerung": "wollen: wollte, wolltest, wollte, wollten, wolltet, wollten\nsollen: sollte, solltest, sollte, sollten, solltet, sollten\nkönnen: konnte, konntest, konnte, konnten, konntet, konnten\nmüssen: musste, musstest, musste, mussten, musstet, mussten\ndürfen: durfte, durftest, durfte, durften, durftet, durften\nIm Präteritum verlieren können, müssen und dürfen ihren Umlaut.",
+    "erklaerung": "wollen: wollte, wolltest, wollte, wollten, wolltet, wollten\nsollen: sollte, solltest, sollte, sollten, solltet, sollten\nkönnen: konnte, konntest, konnte, konnten, konntet, konnten\nmüssen: musste, musstest, musste, mussten, musstet, mussten\ndürfen: durfte, durftest, durfte, durften, durftet, durften\nIm Präteritum verlieren können, müssen, dürfen und mögen ihren Umlaut. Bei mögen wird außerdem g zu ch.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Modalverb im Präteritum.",
@@ -254,6 +286,10 @@ registerActivities(
       {
        "frage": "___ du als Kind viel Süßigkeiten essen? (dürfen)",
        "antwort": "Durftest"
+      },
+      {
+       "frage": "Ich ___ als Kind nicht gern Gemüse. (mögen)",
+       "antwort": "mochte"
       }
      ]
     },
@@ -285,6 +321,10 @@ registerActivities(
       {
        "frage": "Die Band spielt bei jedem Konzert mit.",
        "antwort": "Die Band hat bei jedem Konzert mitgespielt."
+      },
+      {
+       "frage": "Sie liest ein spannendes Buch.",
+       "antwort": "Sie hat ein spannendes Buch gelesen."
       }
      ]
     },
@@ -309,6 +349,10 @@ registerActivities(
       {
        "frage": "Ihr ___ jetzt nicht sprechen. (Aufforderung)",
        "antwort": "sollt"
+      },
+      {
+       "frage": "Was ___ ich jetzt machen? (Frage nach einem Rat)",
+       "antwort": "soll"
       }
      ]
     },
@@ -333,6 +377,10 @@ registerActivities(
       {
        "frage": "hier warten (Sie)",
        "antwort": "Warten Sie hier!"
+      },
+      {
+       "frage": "leise sprechen (ihr)",
+       "antwort": "Sprecht leise!"
       }
      ]
     },
@@ -357,6 +405,10 @@ registerActivities(
       {
        "frage": "Er sagt: Er kommt später.",
        "antwort": "Er sagt, dass er später kommt."
+      },
+      {
+       "frage": "Sie hofft: Ihre Freundin kommt bald.",
+       "antwort": "Sie hofft, dass ihre Freundin bald kommt."
       }
      ]
     },
@@ -388,6 +440,10 @@ registerActivities(
       {
        "frage": "der Spaß – die Medaille (wichtig)",
        "antwort": "Der Spaß ist wichtiger als die Medaille."
+      },
+      {
+       "frage": "Hamburg – Bonn (groß)",
+       "antwort": "Hamburg ist größer als Bonn."
       }
      ]
     },
@@ -412,6 +468,10 @@ registerActivities(
       {
        "frage": "10 % von der Bevölkerung",
        "antwort": "10 % der Bevölkerung"
+      },
+      {
+       "frage": "die Farbe von dem Auto",
+       "antwort": "die Farbe des Autos"
       }
      ]
     },
@@ -420,7 +480,7 @@ registerActivities(
    {
     "nr": 3,
     "titel": "Vergleiche mit so ... wie",
-    "erklaerung": "A ist so/genauso + Adjektiv + wie B drückt Gleichheit aus (kein Komparativ nötig).",
+    "erklaerung": "A ist so/genauso + Adjektiv + wie B drückt Gleichheit aus (kein Komparativ nötig).\nBeispiel: Der Hund ist **so** alt **wie** die Katze.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde Sätze mit so ... wie oder genauso ... wie.",
@@ -445,6 +505,13 @@ registerActivities(
         "Mario ist so schnell wie Luigi.",
         "Mario ist genauso schnell wie Luigi."
        ]
+      },
+      {
+       "frage": "Tee – Kaffee – lecker",
+       "antwort": [
+        "Tee ist so lecker wie Kaffee.",
+        "Tee ist genauso lecker wie Kaffee."
+       ]
       }
      ]
     },
@@ -453,7 +520,7 @@ registerActivities(
    {
     "nr": 4,
     "titel": "Der Superlativ",
-    "erklaerung": "Den Superlativ bildet man mit am ... -sten. Manche Adjektive bekommen einen Umlaut; Adjektive, die auf -s enden, bekommen kein zusätzliches -s-.\nEinige Superlative sind unregelmäßig: gut → am besten, gern → am liebsten, viel → am meisten.",
+    "erklaerung": "Den Superlativ bildet man mit am ... -sten. Manche Adjektive bekommen einen Umlaut; Adjektive, die auf -s enden, bekommen kein zusätzliches -s-.\nEinige Superlative sind unregelmäßig: gut → am besten, gern → am liebsten, viel → am meisten. Bei hoch fällt das c weg.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde den Superlativ.",
@@ -469,6 +536,10 @@ registerActivities(
       {
        "frage": "Das mag ich am ___. (gern)",
        "antwort": "liebsten"
+      },
+      {
+       "frage": "Dieser Berg ist am ___. (hoch)",
+       "antwort": "höchsten"
       }
      ]
     },
@@ -477,7 +548,7 @@ registerActivities(
    {
     "nr": 5,
     "titel": "Adverbien mit da-",
-    "erklaerung": "Adverbien mit da- ersetzen ganze Wortgruppen (Präposition + Sache, nie eine Person). Wenn die Präposition mit einem Vokal beginnt, wird noch ein -r- eingefügt: da + auf = darauf, da + über = darüber.",
+    "erklaerung": "Adverbien mit da- ersetzen ganze Wortgruppen (Präposition + Sache, nie eine Person). Wenn die Präposition mit einem Vokal beginnt, wird noch ein -r- eingefügt: da + an = daran, da + um = darum.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreib den Satz neu. Benutze ein Adverb mit da-.",
@@ -493,6 +564,10 @@ registerActivities(
       {
        "frage": "Claudia hat mit den Hausaufgaben ein Problem.",
        "antwort": "Claudia hat damit ein Problem."
+      },
+      {
+       "frage": "Sie spricht über ihren Urlaub.",
+       "antwort": "Sie spricht darüber."
       }
      ]
     },
@@ -511,12 +586,16 @@ registerActivities(
        "antwort": "mit"
       },
       {
-       "frage": "Ich habe Kontakt ___ vielen Jugendlichen.",
+       "frage": "Nach der Schule gehe ich ___ meiner Oma.",
        "antwort": "zu"
       },
       {
        "frage": "Ahmet ist ___ einem Jahr im Team.",
        "antwort": "seit"
+      },
+      {
+       "frage": "Ich wohne ___ meinen Eltern.",
+       "antwort": "bei"
       }
      ]
     },
@@ -565,7 +644,7 @@ registerActivities(
    {
     "nr": 2,
     "titel": "Das Interrogativpronomen welch-",
-    "erklaerung": "Welcher Beruf ist besser: Koch oder Ingenieur? Welchen Beruf findest du interessanter? An welchem Event hast du mitgearbeitet?\nWelch- (welcher/welche/welches) ist ein Interrogativpronomen. Es wird ähnlich wie wer/wen/wem dekliniert. Da es sich aber immer auf ein Substantiv oder Pronomen bezieht, muss man nicht nur Kasus, sondern auch Genus beachten.\nLaura spricht vier Sprachen. → Welche Sprachen spricht sie?\nTom studiert Medizin. → An welcher Uni studiert er?",
+    "erklaerung": "Welches Buch ist besser: der Krimi oder der Roman? Welchen Rock findest du schöner? An welchem Projekt hast du mitgearbeitet?\nWelch- (welcher/welche/welches) ist ein Interrogativpronomen. Es wird ähnlich wie wer/wen/wem dekliniert. Da es sich aber immer auf ein Substantiv oder Pronomen bezieht, muss man nicht nur Kasus, sondern auch Genus beachten.\nLaura spricht vier Sprachen. → Welche Sprachen spricht sie?\nTom studiert Medizin. → An welcher Uni studiert er?",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Sätze mit der richtigen Form von welch-.",
@@ -609,6 +688,10 @@ registerActivities(
       {
        "frage": "Mona hat frei. Sie besucht ihre Oma.",
        "antwort": "Wenn Mona frei hat, besucht sie ihre Oma."
+      },
+      {
+       "frage": "Wir haben Ferien. Wir besuchen Oma.",
+       "antwort": "Wenn wir Ferien haben, besuchen wir Oma."
       }
      ]
     },
@@ -677,6 +760,13 @@ registerActivities(
         "Wenn der Schüler eine gute Note bekommt, freut er sich.",
         "Der Schüler freut sich, wenn er eine gute Note bekommt."
        ]
+      },
+      {
+       "frage": "Das Kind ist froh + ein Geschenk bekommen",
+       "antwort": [
+        "Wenn das Kind ein Geschenk bekommt, ist es froh.",
+        "Das Kind ist froh, wenn es ein Geschenk bekommt."
+       ]
       }
      ]
     },
@@ -685,7 +775,7 @@ registerActivities(
    {
     "nr": 2,
     "titel": "Konjunktiv II für Wünsche: hätte und wäre",
-    "erklaerung": "Ich bin nicht im Gymnastikteam. Ich wäre gern im Gymnastikteam.\nSonja hat wenig Zeit für sich. Sonja hätte gern mehr Zeit für sich.\nMit sein und haben im Konjunktiv II + gern kann man Wünsche ausdrücken.\nsein: ich wäre, du wärst, er/es/sie wäre, wir wären, ihr wärt, sie/Sie wären\nhaben: ich hätte, du hättest, er/es/sie hätte, wir hätten, ihr hättet, sie/Sie hätten",
+    "erklaerung": "Ich bin nicht im Gymnastikteam. Ich wäre gern im Gymnastikteam.\nSonja hat kein Fahrrad. Sonja hätte gern ein Fahrrad.\nMit sein und haben im Konjunktiv II + gern kann man Wünsche ausdrücken.\nsein: ich wäre, du wärst, er/es/sie wäre, wir wären, ihr wärt, sie/Sie wären\nhaben: ich hätte, du hättest, er/es/sie hätte, wir hätten, ihr hättet, sie/Sie hätten",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Sätze mit der richtigen Konjunktiv-II-Form von sein oder haben.",
@@ -729,6 +819,10 @@ registerActivities(
       {
        "frage": "Du fühlst dich ungesund. (Sport machen, sollen)",
        "antwort": "Du solltest Sport machen."
+      },
+      {
+       "frage": "Du hast Kopfschmerzen. (viel Wasser trinken, sollen)",
+       "antwort": "Du solltest viel Wasser trinken."
       }
      ]
     },
@@ -753,6 +847,10 @@ registerActivities(
       {
        "frage": "Sie hat ein neu___ Auto. (unbestimmt, Akkusativ, neutrum)",
        "antwort": "es"
+      },
+      {
+       "frage": "Ich trage die neu___ Jacke. (bestimmt, Akkusativ, feminin)",
+       "antwort": "e"
       }
      ]
     },
@@ -768,7 +866,7 @@ registerActivities(
    {
     "nr": 1,
     "titel": "Partizip II ohne ge-",
-    "erklaerung": "Sie haben sich für den Frieden engagiert. Der Lehrer hat uns von Hans und Sophie Scholl erzählt.\nNicht alle deutschen Verben haben ein ge in der Partizip-II-Form.\nVerben auf -ieren: studieren → studiert, rebellieren → rebelliert, sich interessieren → (ich habe) mich interessiert\nVerben mit nicht-trennbaren Vorsilben: berichten → berichtet, erzählen → erzählt, verteilen → verteilt\nAndere Verben dieser Gruppe: besuchen, bewegen, ergänzen, erfahren, entdecken, gefallen, verdienen, diskutieren\nVerben mit ge-, miss-, zer-, be-, er-, ent-, emp-, ver- sind nicht trennbar und tragen im Partizip II kein ge.",
+    "erklaerung": "Sie haben sich für den Frieden engagiert. Der Lehrer hat uns von Hans und Sophie Scholl erzählt.\nNicht alle deutschen Verben haben ein ge in der Partizip-II-Form.\nVerben auf -ieren: studieren → studiert, rebellieren → rebelliert, sich interessieren → (ich habe) mich interessiert\nVerben mit nicht-trennbaren Vorsilben: berichten → berichtet, erzählen → erzählt, verkaufen → verkauft\nAndere Verben dieser Gruppe: besuchen, bewegen, ergänzen, erfahren, entdecken, gefallen, verdienen, diskutieren\nVerben mit ge-, miss-, zer-, be-, er-, ent-, emp-, ver- sind nicht trennbar und tragen im Partizip II kein ge.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Sätze mit der Partizip-II-Form des Verbs in Klammern. Achtung! Nicht alle werden mit -t gebildet.",
@@ -816,6 +914,10 @@ registerActivities(
       {
        "frage": "Sie und ihre Freunde organisieren einen gemeinsamen Ausflug.",
        "antwort": "Sie und ihre Freunde würden einen gemeinsamen Ausflug organisieren."
+      },
+      {
+       "frage": "Wir sammeln Geld für die Schule.",
+       "antwort": "Wir würden Geld für die Schule sammeln."
       }
      ]
     },
@@ -856,7 +958,7 @@ registerActivities(
    {
     "nr": 4,
     "titel": "Interrogativpronomen mit wo-",
-    "erklaerung": "Du kennst schon die Adverbien auf da-: dabei, dafür, dagegen. Außerdem gibt es im Deutschen auch die Interrogativpronomen auf wo-: womit, wofür, wogegen.\nWogegen demonstrierst du? – Ich demonstriere gegen Rassismus.\nWofür engagiert er sich? – Er engagiert sich für Integration.\nAchtung: So wie auch bei da- braucht man ein r, wenn die folgende Präposition mit einem Vokal anfängt: Woran denkst du? / Worum geht es?\nMit den Interrogativpronomen auf wo- fragt man nie nach Personen: Wovon sprichst du? ABER: Von wem sprichst du?",
+    "erklaerung": "Du kennst schon die Adverbien auf da-: dabei, dafür, dagegen. Außerdem gibt es im Deutschen auch die Interrogativpronomen auf wo-: womit, wovon, wonach.\nWomit fährst du? – Ich fahre mit dem Bus.\nWonach suchst du? – Ich suche nach meinem Schlüssel.\nAchtung: So wie auch bei da- braucht man ein r, wenn die folgende Präposition mit einem Vokal anfängt: Worauf wartest du? / Worüber lachst du?\nMit den Interrogativpronomen auf wo- fragt man nie nach Personen: Wovon sprichst du? ABER: Von wem sprichst du?",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Sätze mit dem passenden Interrogativpronomen.",
@@ -900,6 +1002,10 @@ registerActivities(
       {
        "frage": "Er erklärt die Regeln. Alle sollen sie verstehen.",
        "antwort": "Er erklärt die Regeln, damit alle sie verstehen."
+      },
+      {
+       "frage": "Ich spreche langsam. Mein Freund soll mich verstehen.",
+       "antwort": "Ich spreche langsam, damit mein Freund mich versteht."
       }
      ]
     },
@@ -931,6 +1037,10 @@ registerActivities(
       {
        "frage": "Meine Freundin Jenny mag Berlin. Sie kommt aus Koblenz.",
        "antwort": "Meine Freundin Jenny, die aus Koblenz kommt, mag Berlin."
+      },
+      {
+       "frage": "Das Lied heißt „Atemlos“. Es gefällt mir sehr.",
+       "antwort": "Das Lied, das mir sehr gefällt, heißt „Atemlos“."
       }
      ]
     },
@@ -971,7 +1081,7 @@ registerActivities(
    {
     "nr": 3,
     "titel": "Das Präteritum",
-    "erklaerung": "Knut lebte im Berliner Zoo. Er wohnte im Eisbärengehege. Ein Tierpfleger kümmerte sich um ihn. Viele Menschen besuchten Knut im Zoo.\nFatou kam 1959 nach Berlin. Meng Meng und Jiao Qing kamen 2017 aus China.\nStarke Verben bilden das Präteritum ohne -te. Sie ändern ihren Stamm: ich komme → ich kam, sehen → ich sah, geben → ich gab. Am besten lernst du diese Verben so: kommen, kam, gekommen.",
+    "erklaerung": "Lena spielte gestern Fußball. Wir kauften Brot und Milch.\nTom kam um acht Uhr nach Hause. Die Gäste kamen spät.\nStarke Verben bilden das Präteritum ohne -te. Sie ändern ihren Stamm: ich komme → ich kam, sehen → ich sah, geben → ich gab. Am besten lernst du diese Verben so: kommen, kam, gekommen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreib den Satz im Präteritum.",
@@ -999,7 +1109,7 @@ registerActivities(
    {
     "nr": 4,
     "titel": "Konnektoren außerdem / aber auch / nicht nur …, sondern auch",
-    "erklaerung": "Es gibt noch weitere Konnektoren neben und. Wenn man die Konnektoren abwechselt, entstehen interessantere Texte.\nHier kann man nicht nur viel lernen, sondern man kann auch Technik richtig erleben.\nEs gibt Exponate zur Raumfahrt. Außerdem gibt es auch ganz viele Maschinen.\n1941 baute Zuse die Z3. Aber auch die Z3 wurde im Krieg zerstört.",
+    "erklaerung": "Es gibt noch weitere Konnektoren neben und. Wenn man die Konnektoren abwechselt, entstehen interessantere Texte.\nHier kann man nicht nur viel lernen, sondern man kann auch Technik richtig erleben.\nEs gibt Exponate zur Raumfahrt. Außerdem kann man selbst Experimente machen.\n1941 baute Zuse die Z3. Aber auch die Z3 wurde im Krieg zerstört.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze den passenden Konnektor.",
@@ -1015,6 +1125,10 @@ registerActivities(
       {
        "frage": "Die Ausstellung ist interessant. ___ ist sie kostenlos.",
        "antwort": "Außerdem"
+      },
+      {
+       "frage": "Er spielt ___ Fußball, sondern auch Tennis.",
+       "antwort": "nicht nur"
       }
      ]
     },
@@ -1046,6 +1160,10 @@ registerActivities(
       {
        "frage": "Jessica macht einen Kochkurs. Sie kocht gern.",
        "antwort": "Jessica macht einen Kochkurs, weil sie gern kocht."
+      },
+      {
+       "frage": "Ali lernt viel. Er möchte Arzt werden.",
+       "antwort": "Ali lernt viel, weil er Arzt werden möchte."
       }
      ]
     },
@@ -1126,38 +1244,39 @@ registerActivities(
    {
     "nr": 1,
     "titel": "Verschmelzungsformen",
-    "erklaerung": "Manche Präpositionen verschmelzen mit dem bestimmten Artikel zu einem Wort.\nan + dem → am: Am Wochenende schlafe ich lange.\nin + das → ins: Ich gehe gerne ins Kino.\nzu + der → zur: Mama geht gerade zur Post.\num + das → ums: Der Hund läuft ums Haus (herum).\nbei + dem → beim: Sophie ist beim Arzt.\nauf + das → aufs: Die Katze klettert aufs Dach.\nvon + dem → vom: Ich sehe dich vom Fenster aus.",
+    "erklaerung": "Manche Präpositionen verschmelzen mit dem bestimmten Artikel zu einem Wort.\nan + dem → am: Am Montag habe ich Sport.\nin + das → ins: Wir gehen ins Schwimmbad.\nzu + der → zur: Papa fährt zur Arbeit.\num + das → ums: Der Hund läuft ums Haus (herum).\nbei + dem → beim: Wir sind beim Bäcker.\nauf + das → aufs: Die Katze klettert aufs Dach.\nvon + dem → vom: Der Brief ist vom Opa.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe die Verschmelzungsform.",
      "items": [
       {
-       "frage": "an + dem → ___",
+       "frage": "Wir treffen uns ___ Bahnhof. (an + dem)",
        "antwort": "am"
       },
       {
-       "frage": "in + das → ___",
+       "frage": "Morgen gehen wir ___ Museum. (in + das)",
        "antwort": "ins"
       },
       {
-       "frage": "zu + der → ___",
+       "frage": "Fährst du mit dem Bus ___ Schule? (zu + der)",
        "antwort": "zur"
       },
       {
-       "frage": "bei + dem → ___",
+       "frage": "Papa hilft mir ___ Kochen. (bei + dem)",
        "antwort": "beim"
       },
       {
-       "frage": "von + dem → ___",
+       "frage": "Der Apfel fällt ___ Baum. (von + dem)",
        "antwort": "vom"
       }
      ]
-    }
+    },
+    "heft": true
    },
    {
     "nr": 2,
     "titel": "Präpositionen mit Dativ",
-    "erklaerung": "Diese Präpositionen stehen immer mit dem Dativ: aus, außer, bei, gegenüber, mit, nach, seit, von, zu, bis zu.\nDie Schnecke kommt aus ihrem Schneckenhaus (heraus).\nAußer dir kommt heute niemand.\nGegenüber der Kirche ist ein Park.\nSeit der letzten Party haben sich die Freunde nicht mehr gesehen.\nWir spazieren bis zum Wald und wieder zurück.",
+    "erklaerung": "Diese Präpositionen stehen immer mit dem Dativ: aus, außer, bei, gegenüber, mit, nach, seit, von, zu, bis zu.\nIch nehme das Buch aus der Tasche.\nAußer Lisa kommen alle mit.\nGegenüber dem Kino ist eine Bank.\nSeit Montag bin ich krank.\nWir laufen bis zum Fluss und wieder zurück.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Präposition mit Dativ.",
@@ -1189,7 +1308,7 @@ registerActivities(
    {
     "nr": 3,
     "titel": "Präpositionen mit Akkusativ",
-    "erklaerung": "Diese Präpositionen stehen immer mit dem Akkusativ: für, durch, ohne, wider, gegen, bis, um (herum).\nFür dich würde ich bis zum Mond reisen!\nElsa und Manuel joggen durch den Wald.\nBitte fahrt nicht ohne uns los!\nDas Auto fährt gegen ein Schild.\nWir laufen um den See (herum).",
+    "erklaerung": "Diese Präpositionen stehen immer mit dem Akkusativ: für, durch, ohne, wider, gegen, bis, um (herum).\nIch kaufe Blumen für Oma.\nWir laufen durch das Haus.\nOhne Jacke ist es zu kalt.\nUnser Team spielt gegen Köln.\nWir fahren um die Stadt (herum).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Präposition mit Akkusativ.",
@@ -1221,7 +1340,7 @@ registerActivities(
    {
     "nr": 4,
     "titel": "Präpositionen mit Genitiv",
-    "erklaerung": "Diese Präpositionen stehen mit dem Genitiv: aufgrund/wegen, anlässlich, anstelle/statt, trotz/ungeachtet, unweit, außerhalb, innerhalb, abseits/weitab, während, infolge, anhand, mithilfe/dank.\nAufgrund des schlechten Wetters bleiben wir zu Hause.\nAnlässlich seines Geburtstags macht er eine große Party.\nTrotz der Gefahr geht Patrick im See schwimmen.\nAußerhalb der Ferien müssen alle Schülerinnen und Schüler in die Schule gehen.\nWährend des Unterrichts darf man nicht mit dem Handy spielen.\nMithilfe des Beispiels ist es mir klar geworden!",
+    "erklaerung": "Diese Präpositionen stehen mit dem Genitiv: aufgrund/wegen, anlässlich, anstelle/statt, trotz/ungeachtet, unweit, außerhalb, innerhalb, abseits/weitab, während, infolge, anhand, mithilfe/dank.\nWegen eines Unfalls kommt der Bus zu spät.\nAnlässlich des Jubiläums gibt es ein Fest.\nTrotz des Lärms kann ich schlafen.\nAußerhalb des Zentrums sind die Mieten billiger.\nWährend der Fahrt schlafe ich.\nMithilfe einer Karte finden wir den Weg.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Präposition mit Genitiv.",
@@ -1266,7 +1385,7 @@ registerActivities(
    {
     "nr": 1,
     "titel": "Nomen erkennen und großschreiben",
-    "erklaerung": "Nomen schreibt man immer groß. Sie können einen bestimmten (der, die, das) oder unbestimmten Artikel (ein, eine) haben.\nWir unterscheiden konkrete Nomen (der Hund, die Sonne, das Baby), abstrakte Nomen (der Urlaub, die Liebe, das Glück) und Eigennamen (Anna, Deutschland).\nEinige Nomen haben die typische Endung -heit, -keit, -ling, -ung, -nis, -sal, -schaft, -tum (der Liebling, die Krankheit, das Schicksal).",
+    "erklaerung": "Nomen schreibt man immer groß. Sie können einen bestimmten (der, die, das) oder unbestimmten Artikel (ein, eine) haben.\nWir unterscheiden konkrete Nomen (der Hund, die Sonne, das Baby), abstrakte Nomen (der Urlaub, die Liebe, das Glück) und Eigennamen (Anna, Deutschland).\nEinige Nomen haben die typische Endung -heit, -keit, -ling, -ung, -nis, -sal, -schaft, -tum (der Liebling, die Freundschaft, das Schicksal).",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde zu jedem Wort ein Nomen mit der typischen Endung -heit oder -keit.",
@@ -1329,7 +1448,7 @@ registerActivities(
    {
     "nr": 3,
     "titel": "Nominalisierte Adjektive",
-    "erklaerung": "Nominalisierte Adjektive und Partizipien haben einen vorangestellten Artikel: das Blau, das Vergangene.\nSie folgen auch auf unbestimmte Zahl- und Mengenangaben (alles, etwas, nichts, viel, wenig, genug): alles Gute, etwas Neues.",
+    "erklaerung": "Nominalisierte Adjektive und Partizipien haben einen vorangestellten Artikel: das Blau, das Vergangene.\nSie folgen auch auf unbestimmte Zahl- und Mengenangaben (alles, etwas, nichts, viel, wenig, genug): alles Liebe, viel Spannendes.",
     "uebung": {
      "typ": "text",
      "anleitung": "Groß oder klein? Setze das Adjektiv richtig ein (mit der passenden Endung).",
@@ -1361,7 +1480,7 @@ registerActivities(
    {
     "nr": 4,
     "titel": "Groß oder klein?",
-    "erklaerung": "Achtung: Nach dieser, jener, alles, etwas, nichts, viel, wenig steht das Adjektiv/Verb als Nomen groß — aber nur wenn es eine eigene Endung bekommt.\nBeispiel: viel schön ABER viel Schönes. Mein Opa sagte mir immer etwas Aufmunterndes.",
+    "erklaerung": "Achtung: Nach dieser, jener, alles, etwas, nichts, viel, wenig steht das Adjektiv/Verb als Nomen groß — aber nur wenn es eine eigene Endung bekommt.\nBeispiel: Das ist etwas komisch. ABER: Das ist etwas Komisches. Wir haben viel Lustiges erlebt.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreibe nur den fehlenden Buchstaben (groß oder klein).",
@@ -1400,7 +1519,7 @@ registerActivities(
    {
     "nr": 1,
     "titel": "Trennbare Verben im Präsens",
-    "erklaerung": "Trennbare Verben haben eine Vorsilbe (Präfix), die im Satz ans Ende wandert: mitkommen → Kommst du mit?\nabholen → Ich hole dich ab. zurückkommen → Er kommt wieder zurück.",
+    "erklaerung": "Trennbare Verben haben eine Vorsilbe (Präfix), die im Satz ans Ende wandert: anrufen → Ich rufe dich an.\naufstehen → Wann stehst du auf? einkaufen → Sie kauft heute ein.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze nur die Vorsilbe am Satzende.",
@@ -1428,7 +1547,7 @@ registerActivities(
    {
     "nr": 2,
     "titel": "Trennbare Verben im Perfekt",
-    "erklaerung": "Im Perfekt steht das Partizip II ganz am Satzende, und die Vorsilbe bleibt mit dem restlichen Verb zusammen: ge- steht in der Mitte.\nabholen → abgeholt. ausschütten → ausgeschüttet. anzeigen → angezeigt.",
+    "erklaerung": "Im Perfekt steht das Partizip II ganz am Satzende, und die Vorsilbe bleibt mit dem restlichen Verb zusammen: ge- steht in der Mitte.\nzumachen → zugemacht. aussteigen → ausgestiegen. anfangen → angefangen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Partizip II am Satzende.",
@@ -1456,7 +1575,7 @@ registerActivities(
    {
     "nr": 3,
     "titel": "Fragen zu trennbaren Verben bilden",
-    "erklaerung": "Auch in Fragen steht die Vorsilbe des trennbaren Verbs am Ende: Was schaltet er ein? Wo macht er das Fenster auf?",
+    "erklaerung": "Auch in Fragen steht die Vorsilbe des trennbaren Verbs am Ende: Wann stehst du auf? Was kaufst du ein?",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde die passende W-Frage zum Satz.",
@@ -1472,6 +1591,10 @@ registerActivities(
       {
        "frage": "An der Bushaltestelle ruft Klaus seinen Freund an. Bilde die Frage mit Wen.",
        "antwort": "Wen ruft Klaus an der Bushaltestelle an?"
+      },
+      {
+       "frage": "Im Garten pflanzt Oma Blumen ein. Bilde die Frage mit Wo.",
+       "antwort": "Wo pflanzt Oma Blumen ein?"
       }
      ]
     },

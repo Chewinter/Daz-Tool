@@ -1886,7 +1886,7 @@ registerTests({
     "correct": "auf dem"
    }
   ],
-  "teil2Hint": "Merke: Wo? → Dativ → der Artikel verändert sich (der Tisch → auf dem Tisch, die Tasche → in der Tasche, die Stühle → neben den Stühlen). Wähle die richtige Antwort.",
+  "teil2Hint": "Merke: Wo? → Dativ → der Artikel verändert sich (der Boden → auf dem Boden, die Kiste → in der Kiste, die Fenster → vor den Fenstern). Wähle die richtige Antwort.",
   "teil4Label": "Gegenteile und Präposition + Artikel",
   "teil4Hint": "Schreibe das Gegenteil. Bei den Sätzen: Schreibe Präposition + Artikel in die Lücke (z. B. auf dem).",
   "teil4OhneWortbank": true

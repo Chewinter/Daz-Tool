@@ -657,7 +657,9 @@ registerTests({
       "frage": "sich anschließen — du — Präteritum",
       "antwort": [
        "schlossest dich an",
-       "du schlossest dich an"
+       "schlosst dich an",
+       "du schlossest dich an",
+       "du schlosst dich an"
       ],
       "label": "sich anschließen (du, Präteritum)"
      },

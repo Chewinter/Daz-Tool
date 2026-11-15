@@ -10,7 +10,7 @@ registerActivities({
     "erklaerung": "Das schreibt man groß:\n• Substantive: Name, Alter, Wohnort, Hobby\n• Namen: Alina, Maxim, Clara\n• Satzanfang: Ich finde Rudi nicht mehr!",
     "uebung": {
      "typ": "text",
-     "anleitung": "Schreib die Sätze richtig (mit Großbuchstaben und Leerzeichen).",
+     "anleitung": "Schreib die Sätze richtig: mit Großbuchstaben, Leerzeichen und Satzzeichen (. ?).",
      "items": [
       {
        "frage": "ichheißebenundu?",
@@ -26,6 +26,10 @@ registerActivities({
        "frage": "wieheißtdu?",
        "antwort": "Wie heißt du?",
        "exakt": true
+      },
+      {
+       "frage": "ichkommeausbonn.",
+       "antwort": "Ich komme aus Bonn."
       }
      ]
     },
@@ -50,6 +54,10 @@ registerActivities({
       {
        "frage": "Caroline · krank · ist",
        "antwort": "Caroline ist krank."
+      },
+      {
+       "frage": "jetzt · Pause · ist",
+       "antwort": "Jetzt ist Pause."
       }
      ]
     },
@@ -58,7 +66,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Das Verb sein im Singular Präsens",
-    "erklaerung": "ich bin\ndu bist\ner/sie/es ist",
+    "erklaerung": "ich bin\ndu bist\ner/sie/es ist\nBeispiel: Ich **bin** Lea. Du **bist** neu. Er **ist** 13 Jahre alt.",
     "uebung": {
      "typ": "text",
      "anleitung": "Schreib den neuen Satz mit dem Beispiel-Muster. Ich bin Mika. (du) → Du bist Mika.",
@@ -74,6 +82,10 @@ registerActivities({
       {
        "frage": "Ich bin krank. (sie)",
        "antwort": "Sie ist krank."
+      },
+      {
+       "frage": "Du bist neu hier. (er)",
+       "antwort": "Er ist neu hier."
       }
      ]
     },
@@ -110,7 +122,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Der Fragesatz mit wie, wer, wo, was",
-    "erklaerung": "Position 1: Wer/Was/Wie/Wo\nPosition 2: bist/ist/geht/wohnst/bist\nBeispiel: Wer bist du? Wie heißt du? Wo wohnst du?",
+    "erklaerung": "Position 1: Wer/Was/Wie/Wo/Woher\nPosition 2: bist/ist/geht/wohnst/bist\nBeispiel: Wie geht es dir? Wo ist die Schule? Was machst du?",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde die Frage wie im Beispiel. du / Wie / heißt / ? → Wie heißt du?",
@@ -126,6 +138,10 @@ registerActivities({
       {
        "frage": "wohnst / Wo / du / ?",
        "antwort": "Wo wohnst du?"
+      },
+      {
+       "frage": "kommst / Woher / du / ?",
+       "antwort": "Woher kommst du?"
       }
      ]
     },
@@ -134,7 +150,7 @@ registerActivities({
    {
     "nr": 6,
     "titel": "Das Verb mögen im Singular Präsens",
-    "erklaerung": "ich mag\ndu magst\ner/sie/es mag\n(z. B. mag Schokolade, magst Musik, mag Tiere)",
+    "erklaerung": "ich mag\ndu magst\ner/sie/es mag\n(z. B. mag Schokolade, magst Musik, mag Tiere)\nBeispiel: Ich **mag** Äpfel. **Magst** du Hunde?",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze das Verb mögen in der richtigen Form.",
@@ -149,6 +165,10 @@ registerActivities({
       },
       {
        "frage": "Er ___ Deutsch. (mögen)",
+       "antwort": "mag"
+      },
+      {
+       "frage": "Lea ___ Katzen. (mögen)",
        "antwort": "mag"
       }
      ]
@@ -209,6 +229,10 @@ registerActivities({
       {
        "frage": "du / Musik / hören",
        "antwort": "Hörst du Musik?"
+      },
+      {
+       "frage": "ihr / Deutsch / lernen",
+       "antwort": "Lernt ihr Deutsch?"
       }
      ]
     },
@@ -233,6 +257,10 @@ registerActivities({
       {
        "frage": "Bastian liest gern Comics.",
        "antwort": "Bastian liest nicht gern Comics."
+      },
+      {
+       "frage": "Ich spiele gern Tennis.",
+       "antwort": "Ich spiele nicht gern Tennis."
       }
      ]
     },
@@ -253,6 +281,14 @@ registerActivities({
       {
        "frage": "Tim spielt Volleyball. Er hört Musik.",
        "antwort": "Tim spielt Volleyball und hört Musik."
+      },
+      {
+       "frage": "Lea kocht. Sie singt.",
+       "antwort": "Lea kocht und singt."
+      },
+      {
+       "frage": "Ali lernt Deutsch. Er spielt Fußball.",
+       "antwort": "Ali lernt Deutsch und spielt Fußball."
       }
      ]
     },
@@ -277,6 +313,10 @@ registerActivities({
       {
        "frage": "ich / Bücher lesen / (positiv)",
        "antwort": "Ich lese gern Bücher."
+      },
+      {
+       "frage": "ich / Hausaufgaben machen / (negativ)",
+       "antwort": "Ich mache nicht gern Hausaufgaben."
       }
      ]
     },
@@ -285,7 +325,7 @@ registerActivities({
    {
     "nr": 6,
     "titel": "Präsens von mögen im Singular und Plural",
-    "erklaerung": "ich mag, du magst, er/sie mag\nwir mögen, ihr mögt, sie mögen",
+    "erklaerung": "ich mag, du magst, er/sie mag\nwir mögen, ihr mögt, sie mögen\nBeispiel: Wir **mögen** Eis. **Mögt** ihr Katzen?",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die richtige Form von mögen.",
@@ -348,7 +388,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Die Verben sein und haben",
-    "erklaerung": "sein: ich bin, du bist, er/es/sie ist, wir sind, ihr seid, sie sind\nhaben: ich habe, du hast, er/es/sie hat, wir haben, ihr habt, sie haben",
+    "erklaerung": "sein: ich bin, du bist, er/es/sie ist, wir sind, ihr seid, sie sind\nhaben: ich habe, du hast, er/es/sie hat, wir haben, ihr habt, sie haben\nBeispiel: Ich **habe** einen Bruder. Wir **sind** zu Hause.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die richtige Form von sein oder haben.",
@@ -392,6 +432,10 @@ registerActivities({
       {
        "frage": "Das ist ___ Tier. (das Tier)",
        "antwort": "ein"
+      },
+      {
+       "frage": "Das ist ___ Lampe. (die Lampe)",
+       "antwort": "eine"
       }
      ]
     },
@@ -400,7 +444,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Possessivartikel",
-    "erklaerung": "Maskulin/Neutrum: mein Hund, mein Tier / dein Hund, dein Tier / sein Hund, sein Tier / ihr Hund, ihr Tier\nFeminin: meine Katze / deine Katze / seine Katze / ihre Katze\nPlural: meine Tiere / deine Tiere / seine Tiere / ihre Tiere\nsein = für ihn (er), ihr = für sie (sie)",
+    "erklaerung": "Maskulin/Neutrum: mein Hund, mein Tier / dein Hund, dein Tier / sein Hund, sein Tier / ihr Hund, ihr Tier\nFeminin: meine Katze / deine Katze / seine Katze / ihre Katze\nPlural: meine Tiere / deine Tiere / seine Tiere / ihre Tiere\nsein = für ihn (er), ihr = für sie (sie)\nBeispiel: Das ist **mein** Vater. Das ist **meine** Mutter.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze den Possessivartikel. Das Pronomen in Klammern hilft.",
@@ -451,6 +495,10 @@ registerActivities({
       {
        "frage": "Wie findest du ___ Mathelehrer? (Mathelehrer, maskulin)",
        "antwort": "den"
+      },
+      {
+       "frage": "Siehst du ___ Tafel? (Tafel, feminin)",
+       "antwort": "die"
       }
      ]
     },
@@ -459,7 +507,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Der unbestimmte Artikel im Akkusativ",
-    "erklaerung": "Maskulin: ein → einen (Ich sehe einen Schreibtisch.)\nNeutrum: ein bleibt ein (ein Sofa)\nFeminin: eine bleibt eine (eine Tafel)\nPlural: keinen Artikel (Ø Stühle)",
+    "erklaerung": "Maskulin: ein → einen (Ich sehe einen Schreibtisch.)\nNeutrum: ein bleibt ein (ein Sofa)\nFeminin: eine bleibt eine (eine Lampe)\nPlural: keinen Artikel (Ø Stühle)\nBeispiel: Ich esse **einen** Kuchen. Ich trinke **eine** Cola.\nBeispiel: Ich habe **einen** Freund. Ich trinke **eine** Cola.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze den unbestimmten Artikel im Akkusativ.",
@@ -475,6 +523,10 @@ registerActivities({
       {
        "frage": "Ich sehe ___ Tafel. (Tafel, feminin)",
        "antwort": "eine"
+      },
+      {
+       "frage": "Ich brauche ___ Stuhl. (Stuhl, maskulin)",
+       "antwort": "einen"
       }
      ]
     },
@@ -483,7 +535,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Es ist und es gibt",
-    "erklaerung": "Es ist 19:00 Uhr. (Uhrzeit)\nEs gibt hier einen Tisch. / Hier gibt es einen Tisch.\nEs gibt in Deutschland viele Schulen. (es gibt + Akkusativ)",
+    "erklaerung": "Es ist 9 Uhr. (Uhrzeit) / Es ist warm. (Wetter)\nIm Zimmer gibt es ein Sofa. / Es gibt ein Sofa im Zimmer.\nes gibt + Akkusativ: Es gibt einen Garten.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze es ist oder es gibt.",
@@ -499,6 +551,10 @@ registerActivities({
       {
        "frage": "___ hier einen Tisch.",
        "antwort": "Es gibt"
+      },
+      {
+       "frage": "___ heute sehr kalt.",
+       "antwort": "Es ist"
       }
      ]
     },
@@ -521,8 +577,8 @@ registerActivities({
        "antwort": "Viertel vor neun"
       },
       {
-       "frage": "07:15",
-       "antwort": "Viertel nach sieben"
+       "frage": "09:15",
+       "antwort": "Viertel nach neun"
       },
       {
        "frage": "18:30",
@@ -535,7 +591,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Präpositionen am und um",
-    "erklaerung": "am + Tag, um + Uhrzeit\nWann hast du Deutsch? – Am Donnerstag um 10 Uhr.\nim + Monat, am + Tag, um + Uhrzeit",
+    "erklaerung": "am + Tag, um + Uhrzeit\nWann hast du Deutsch? – Am Donnerstag um 9 Uhr.\nim + Monat, am + Tag, um + Uhrzeit",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze am oder um.",
@@ -551,6 +607,10 @@ registerActivities({
       {
        "frage": "___ Freitag spiele ich Basketball.",
        "antwort": "Am"
+      },
+      {
+       "frage": "Der Bus kommt ___ 7 Uhr.",
+       "antwort": "um"
       }
      ]
     },
@@ -575,6 +635,10 @@ registerActivities({
       {
        "frage": "Wir haben Bücher. (verneinen)",
        "antwort": "Wir haben keine Bücher."
+      },
+      {
+       "frage": "Er hat einen Stift. (verneinen)",
+       "antwort": "Er hat keinen Stift."
       }
      ]
     },
@@ -590,7 +654,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Das Verb essen",
-    "erklaerung": "essen ist ein starkes Verb: du isst, er/es/sie isst\nich esse, wir essen, ihr esst, sie essen",
+    "erklaerung": "essen ist ein starkes Verb: du isst, er/es/sie isst\nich esse, wir essen, ihr esst, sie essen\nBeispiel: Ich **esse** gern Nudeln. **Isst** du gern Kuchen?",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die richtige Form von essen.",
@@ -606,6 +670,10 @@ registerActivities({
       {
        "frage": "Wir ___ um 13 Uhr.",
        "antwort": "essen"
+      },
+      {
+       "frage": "Ich ___ gern Pizza.",
+       "antwort": "esse"
       }
      ]
     },
@@ -636,7 +704,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Das Modalverb können",
-    "erklaerung": "ich kann, du kannst, er/es/sie kann\nwir können, ihr könnt, sie/Sie können\nkönnen ist ein starkes (unregelmäßiges) Verb.",
+    "erklaerung": "ich kann, du kannst, er/es/sie kann\nwir können, ihr könnt, sie/Sie können\nkönnen ist ein starkes (unregelmäßiges) Verb.\nBeispiel: Ich **kann** gut rechnen. **Kannst** du tanzen?",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze können in der richtigen Form.",
@@ -652,6 +720,10 @@ registerActivities({
       {
        "frage": "Wir ___ gut Deutsch sprechen.",
        "antwort": "können"
+      },
+      {
+       "frage": "Er ___ gut schwimmen.",
+       "antwort": "kann"
       }
      ]
     },
@@ -660,7 +732,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Bestellen mit ich möchte und ich nehme",
-    "erklaerung": "möchte: ich möchte, du möchtest, er/es/sie möchte, wir möchten, ihr möchtet, sie möchten\nnehmen: ich nehme, du nimmst, er/es/sie nimmt, wir nehmen, ihr nehmt, sie nehmen\nnehmen und möcht- benutzt man mit Akkusativ.",
+    "erklaerung": "möchte: ich möchte, du möchtest, er/es/sie möchte, wir möchten, ihr möchtet, sie möchten\nnehmen: ich nehme, du nimmst, er/es/sie nimmt, wir nehmen, ihr nehmt, sie nehmen\nnehmen und möcht- benutzt man mit Akkusativ.\nBeispiel: Ich **möchte** einen Saft. Er **nimmt** ein Brötchen.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde den Satz mit dem neuen Subjekt.",
@@ -676,6 +748,10 @@ registerActivities({
       {
        "frage": "Sie nehmen eine Currywurst. (er)",
        "antwort": "Er nimmt eine Currywurst."
+      },
+      {
+       "frage": "Du nimmst einen Tee. (ich)",
+       "antwort": "Ich nehme einen Tee."
       }
      ]
     },
@@ -700,6 +776,10 @@ registerActivities({
       {
        "frage": "Trinkst du Limonade?",
        "antwort": "Trinken Sie Limonade?"
+      },
+      {
+       "frage": "Nimmst du Milch?",
+       "antwort": "Nehmen Sie Milch?"
       }
      ]
     },
@@ -718,7 +798,7 @@ registerActivities({
     "erklaerung": "Ich schenke dem Vater eine DVD. (Dativ: dem Vater, Akkusativ: eine DVD)\nMaskulin: der→dem, ein→einem | Neutrum: das→dem, ein→einem | Feminin: die→der, eine→einer | Plural: die→den(+n)\nDer Dativ-Zusatz kommt meistens vor dem Akkusativ-Zusatz. Im Plural bekommt das Substantiv die Endung -n.",
     "uebung": {
      "typ": "text",
-     "anleitung": "Ergänze den Artikel im Dativ.",
+     "anleitung": "Schreib das Nomen aus der Klammer im Dativ: Artikel und Nomen.",
      "items": [
       {
        "frage": "Julia leiht ___ den Kuli. (der Freund)",
@@ -731,6 +811,10 @@ registerActivities({
       {
        "frage": "Kerstin singt ___ ein Lied. (das Publikum)",
        "antwort": "dem Publikum"
+      },
+      {
+       "frage": "Ich gebe ___ das Buch. (die Lehrerin)",
+       "antwort": "der Lehrerin"
       }
      ]
     },
@@ -739,7 +823,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Ortsangaben",
-    "erklaerung": "Wo? → in/auf/... + Dativ\nIch bin in der Schule / in dem Zimmer / auf dem Sofa.\nin dem = im",
+    "erklaerung": "Wo? → in/auf/... + Dativ\nIch bin in der Stadt / in dem Bad / auf dem Balkon.\nin dem = im",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Ortsangabe.",
@@ -753,6 +837,14 @@ registerActivities({
        "antwort": [
         "in der Küche"
        ]
+      },
+      {
+       "frage": "Der Ball liegt ___ Tisch. (unter)",
+       "antwort": "unter dem Tisch"
+      },
+      {
+       "frage": "Wir warten ___ Tür. (vor)",
+       "antwort": "vor der Tür"
       }
      ]
     },
@@ -761,7 +853,7 @@ registerActivities({
    {
     "nr": 3,
     "titel": "Personalpronomen im Akkusativ",
-    "erklaerung": "ich→mich, du→dich, er→ihn, es→es, sie→sie, wir→uns, ihr→euch, sie→sie, Sie→Sie\nIch höre den Lehrer. → Die Lehrerin hört mich.",
+    "erklaerung": "ich→mich, du→dich, er→ihn, es→es, sie→sie, wir→uns, ihr→euch, sie→sie, Sie→Sie\nIch frage den Lehrer. → Ich frage ihn.",
     "uebung": {
      "typ": "text",
      "anleitung": "Ersetze das Nomen durch das passende Personalpronomen im Akkusativ.",
@@ -777,6 +869,10 @@ registerActivities({
       {
        "frage": "Kennst du Ina? Ich mag ___ sehr gern. (Ina)",
        "antwort": "sie"
+      },
+      {
+       "frage": "Kennst du Tom? Ich mag ___ sehr. (Tom)",
+       "antwort": "ihn"
       }
      ]
     },
@@ -860,6 +956,14 @@ registerActivities({
       {
        "frage": "In Spanien sprechen die Leute Spanisch.",
        "antwort": "In Spanien spricht man Spanisch."
+      },
+      {
+       "frage": "Hier kannst du Bücher ausleihen.",
+       "antwort": "Hier kann man Bücher ausleihen."
+      },
+      {
+       "frage": "In Italien sprechen die Leute Italienisch.",
+       "antwort": "In Italien spricht man Italienisch."
       }
      ]
     },
@@ -902,12 +1006,20 @@ registerActivities({
      "anleitung": "Verbinde die Sätze mit denn.",
      "items": [
       {
-       "frage": "Claire lernt Deutsch. + Sie sind gute Freundinnen.",
-       "antwort": "Claire lernt Deutsch, denn sie sind gute Freundinnen."
+       "frage": "Claire lernt Deutsch. + Sie wohnt jetzt in Berlin.",
+       "antwort": "Claire lernt Deutsch, denn sie wohnt jetzt in Berlin."
       },
       {
        "frage": "Wir müssen gehen. + Unser Bus fährt gleich.",
        "antwort": "Wir müssen gehen, denn unser Bus fährt gleich."
+      },
+      {
+       "frage": "Ich trinke Wasser. + Ich habe Durst.",
+       "antwort": "Ich trinke Wasser, denn ich habe Durst."
+      },
+      {
+       "frage": "Er lernt viel. + Er hat morgen einen Test.",
+       "antwort": "Er lernt viel, denn er hat morgen einen Test."
       }
      ]
     },
@@ -916,7 +1028,7 @@ registerActivities({
    {
     "nr": 4,
     "titel": "Personalpronomen im Dativ",
-    "erklaerung": "ich→mir, du→dir, er→ihm, es→ihm, sie→ihr, wir→uns, ihr→euch, sie→ihnen, Sie→Ihnen\nIch schenke meinem Freund eine CD. → Ich schenke ihm eine CD.\nDer Dativ steht meistens vor dem Akkusativ (kann aber getauscht werden).",
+    "erklaerung": "ich→mir, du→dir, er→ihm, es→ihm, sie→ihr, wir→uns, ihr→euch, sie→ihnen, Sie→Ihnen\nIch gebe meinem Freund ein Buch. → Ich gebe ihm ein Buch.\nDer Dativ steht meistens vor dem Akkusativ (kann aber getauscht werden).",
     "uebung": {
      "typ": "text",
      "anleitung": "Ersetze das Dativ-Objekt durch das Personalpronomen.",
@@ -932,6 +1044,10 @@ registerActivities({
       {
        "frage": "Ich schenke dem Kind einen Lolli. → Ich schenke ___ einen Lolli.",
        "antwort": "ihm"
+      },
+      {
+       "frage": "Wir helfen den Kindern. → Wir helfen ___.",
+       "antwort": "ihnen"
       }
      ]
     },
@@ -940,7 +1056,7 @@ registerActivities({
    {
     "nr": 5,
     "titel": "Imperativ",
-    "erklaerung": "Sei bitte still! Kauf mir bitte ein Eis! Helfen Sie mir bitte!\nSingular (du): kauf, fahr, sei, nimm, gib\nPlural (ihr): kauft, fahrt, seid, nehmt, gebt\nHöflichkeitsform (Sie): kaufen Sie, fahren Sie, seien Sie\nDas Verb steht auf Position 1.",
+    "erklaerung": "Komm bitte her! Kauf mir bitte ein Eis! Kommen Sie bitte herein!\nSingular (du): kauf, fahr, sei, nimm, gib\nPlural (ihr): kauft, fahrt, seid, nehmt, gebt\nHöflichkeitsform (Sie): kaufen Sie, fahren Sie, seien Sie\nDas Verb steht auf Position 1.",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde den Imperativsatz (du-Form, wenn nicht anders angegeben).",
@@ -956,6 +1072,10 @@ registerActivities({
       {
        "frage": "das Buch nehmen (du)",
        "antwort": "Nimm das Buch!"
+      },
+      {
+       "frage": "die Tür zumachen (ihr)",
+       "antwort": "Macht die Tür zu!"
       }
      ]
     },
@@ -987,6 +1107,10 @@ registerActivities({
       {
        "frage": "Er hat auch eine rot__ Sonnenbrille.",
        "antwort": "e"
+      },
+      {
+       "frage": "Ich kaufe ein neu__ Hemd.",
+       "antwort": "es"
       }
      ]
     },
@@ -995,7 +1119,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Komparativ",
-    "erklaerung": "Das blaue T-Shirt ist schöner als das gelbe T-Shirt.\nBildung: Adjektiv + -er + als (billig→billiger, praktisch→praktischer)\nUnregelmäßig: gut→besser, gern→lieber, viel→mehr, teuer→teurer, alt→älter, groß→größer, kurz→kürzer",
+    "erklaerung": "Die rote Jacke ist schöner als die graue Jacke.\nBildung: Adjektiv + -er + als (billig→billiger, praktisch→praktischer)\nUnregelmäßig: gut→besser, gern→lieber, viel→mehr, teuer→teurer, alt→älter, groß→größer, kurz→kürzer, lang→länger",
     "uebung": {
      "typ": "text",
      "anleitung": "Bilde den Komparativ-Satz mit als.",
@@ -1011,6 +1135,10 @@ registerActivities({
       {
        "frage": "Mein Rock ist ... als deiner. (lang)",
        "antwort": "Mein Rock ist länger als deiner."
+      },
+      {
+       "frage": "Mein Bruder ist ... als ich. (groß)",
+       "antwort": "Mein Bruder ist größer als ich."
       }
      ]
     },
@@ -1035,6 +1163,10 @@ registerActivities({
       {
        "frage": "Möchtest du Schokolade? Ich teile sie mit ___. (du)",
        "antwort": "dir"
+      },
+      {
+       "frage": "Herr Kaya, kann ich ___ helfen? (Sie)",
+       "antwort": "Ihnen"
       }
      ]
     },
@@ -1059,6 +1191,10 @@ registerActivities({
       {
        "frage": "Das T-Shirt hat die richtige Größe für dich. (passen)",
        "antwort": "Das T-Shirt passt dir."
+      },
+      {
+       "frage": "Wir mögen die Musik. (gefallen)",
+       "antwort": "Die Musik gefällt uns."
       }
      ]
     },
@@ -1074,7 +1210,7 @@ registerActivities({
    {
     "nr": 1,
     "titel": "Ortsangaben (Wo?)",
-    "erklaerung": "Ortsangaben (Frage: Wo?) macht man mit Präposition + Dativ:\nDer Rucksack liegt auf dem Bett. Das Bild hängt an der Wand. Das Handy ist unter dem Tisch.\nDiese Verben benutzt man für Ortsangaben: stehen, liegen, sitzen, sein.\nin dem = im, an dem = am",
+    "erklaerung": "Ortsangaben (Frage: Wo?) macht man mit Präposition + Dativ:\nDer Rucksack liegt auf dem Bett. Der Kalender hängt an der Pinnwand. Das Handy ist unter dem Kissen.\nDiese Verben benutzt man für Ortsangaben: stehen, liegen, sitzen, sein.\nin dem = im, an dem = am",
     "uebung": {
      "typ": "text",
      "anleitung": "Beantworte mit der richtigen Präposition + Dativ-Artikel (wo?).",
@@ -1090,6 +1226,10 @@ registerActivities({
       {
        "frage": "Wo hängt das Bild? (an / die Wand)",
        "antwort": "an der Wand"
+      },
+      {
+       "frage": "Wo schläft die Katze? (unter / der Tisch)",
+       "antwort": "unter dem Tisch"
       }
      ]
     },
@@ -1098,7 +1238,7 @@ registerActivities({
    {
     "nr": 2,
     "titel": "Richtungsangaben (Wohin?)",
-    "erklaerung": "Richtungsangaben (Frage: Wohin?) macht man mit Präposition + Akkusativ:\nIch stelle den Rucksack auf das Bett. Ich hänge an die Wand. Die Torte kommt auf den Tisch.\nDiese Verben benutzt man für Richtungsangaben: stellen, legen, setzen, gehen, kommen.\nin das = ins, auf das = aufs, an das = ans\nAchtung: hängen kann mit Dativ ODER Akkusativ vorkommen — die Bedeutung ist anders! (Ort: Das Bild hängt an der Wand. / Richtung: Ich hänge das Bild an die Wand.)",
+    "erklaerung": "Richtungsangaben (Frage: Wohin?) macht man mit Präposition + Akkusativ:\nIch stelle die Tasche auf den Stuhl. Ich hänge das Poster an die Pinnwand. Die Milch kommt in den Kühlschrank.\nDiese Verben benutzt man für Richtungsangaben: stellen, legen, setzen, gehen, kommen.\nin das = ins, auf das = aufs, an das = ans\nAchtung: hängen kann mit Dativ ODER Akkusativ vorkommen — die Bedeutung ist anders! (Ort: Das Poster hängt an der Pinnwand. / Richtung: Ich hänge das Poster an die Pinnwand.)",
     "uebung": {
      "typ": "text",
      "anleitung": "Ergänze die Präposition + Akkusativ-Artikel (wohin?).",
@@ -1114,6 +1254,10 @@ registerActivities({
       {
        "frage": "Wohin hängst du das Bild? (an / die Wand)",
        "antwort": "an die Wand"
+      },
+      {
+       "frage": "Wohin legst du das Heft? (in / die Tasche)",
+       "antwort": "in die Tasche"
       }
      ]
     },
@@ -1134,6 +1278,14 @@ registerActivities({
       {
        "frage": "Ich lebe in der Stadt. + Meine Eltern arbeiten hier.",
        "antwort": "Ich lebe in der Stadt, weil meine Eltern hier arbeiten."
+      },
+      {
+       "frage": "Ich gehe früh ins Bett. + Ich bin müde.",
+       "antwort": "Ich gehe früh ins Bett, weil ich müde bin."
+      },
+      {
+       "frage": "Wir lernen viel. + Wir haben einen Test.",
+       "antwort": "Wir lernen viel, weil wir einen Test haben."
       }
      ]
     },
@@ -1158,6 +1310,10 @@ registerActivities({
       {
        "frage": "Das voll__ Regal ist schwer.",
        "antwort": "e"
+      },
+      {
+       "frage": "Ich sehe den klein__ Hund.",
+       "antwort": "en"
       }
      ]
     },
