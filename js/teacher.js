@@ -161,7 +161,7 @@ function rekonstruiereFelderDetails(sub) {
       if (meta.acceptable !== undefined) {
         korrekt = pruefeFeld(meta, vollerWert); // berücksichtigt auch "exakt" (Groß-/Kleinschreibung)
       }
-      felderDetails.push({ frage: meta.label || meta.key, antwort: vollerWert, korrekt, korrektAntwort: korrektAntwortAnzeige });
+      felderDetails.push({ key: meta.key, frage: meta.label || meta.key, antwort: vollerWert, korrekt, korrektAntwort: korrektAntwortAnzeige });
     });
     return felderDetails;
   } catch (e) {
@@ -347,9 +347,7 @@ async function loadSubmissions(isBackgroundRefresh) {
     let teilDetailsHtml = '';
     // Falls die Einreichung noch keine gespeicherten Details hat (ältere Einreichung, von vor
     // dieser Funktion), aber die rohen Antworten vorhanden sind, jetzt nachträglich rekonstruieren.
-    const felderDetailsEffektiv = (sub.felderDetails && sub.felderDetails.length)
-      ? sub.felderDetails
-      : rekonstruiereFelderDetails(sub);
+    const felderDetailsEffektiv = felderDetailsVoll(sub);
 
     [...(sub.teilDetails || []), ...felderDetailsEffektiv].forEach((d, di) => {
       let status = 'correct';
@@ -634,3 +632,13 @@ document.getElementById('resetExportMarker').addEventListener('click', async () 
     link.style.color = 'var(--bad)';
   }
 });
+// 25.11.2026: Bei großen Abgaben fehlen Frage und Musterlösung je Feld (sub.detailsKurz) — hier aus dem Test ergänzen.
+function felderDetailsVoll(sub) {
+  const d = sub.felderDetails;
+  if (!d || !d.length) return rekonstruiereFelderDetails(sub);
+  if (!sub.detailsKurz) return d;
+  const rek = {};
+  rekonstruiereFelderDetails(sub).forEach(r => { if (r.key) rek[r.key] = r; });
+  return d.map(x => Object.assign({ frage: (rek[x.key] || {}).frage || x.key, korrektAntwort: (rek[x.key] || {}).korrektAntwort || '' }, x));
+}
+

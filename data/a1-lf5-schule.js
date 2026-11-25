@@ -1044,7 +1044,8 @@ registerTests({
     "akzeptiert": [
      "ein grüner Bleistift",
      "Das ist der grüne Bleistift",
-     "Das ist ein grüner Bleistift"
+     "Das ist ein grüner Bleistift",
+     "Der Bleistift ist grün"
     ]
    },
    {
@@ -1056,7 +1057,8 @@ registerTests({
     "akzeptiert": [
      "eine rote Schultasche",
      "Das ist die rote Schultasche",
-     "Das ist eine rote Schultasche"
+     "Das ist eine rote Schultasche",
+     "Die Schultasche ist rot"
     ]
    },
    {
@@ -1068,7 +1070,8 @@ registerTests({
     "akzeptiert": [
      "ein blaues Mäppchen",
      "Das ist das blaue Mäppchen",
-     "Das ist ein blaues Mäppchen"
+     "Das ist ein blaues Mäppchen",
+     "Das Mäppchen ist blau"
     ]
    },
    {
@@ -1080,7 +1083,8 @@ registerTests({
     "akzeptiert": [
      "ein schwarzer Spitzer",
      "Das ist der schwarze Spitzer",
-     "Das ist ein schwarzer Spitzer"
+     "Das ist ein schwarzer Spitzer",
+     "Der Spitzer ist schwarz"
     ]
    },
    {
@@ -1150,9 +1154,9 @@ registerTests({
   ],
   "teil1Hint": "Welches Bild passt zum Wort? Tippe auf das richtige Bild.",
   "teil4Label": "Gegenstand und Farbe",
-  "teil4Hint": "Schau die zwei Bilder an: Welcher Gegenstand, welche Farbe? Schreibe mit Artikel (z. B. der grüne Tisch).",
+  "teil4Hint": "Schau die zwei Bilder an: Welcher Gegenstand, welche Farbe? Schreibe: Artikel + Farbe + Gegenstand (z. B. der grüne Tisch).",
   "teil4OhneWortbank": true,
-  "teil4Frage": "Welche Farbe hat das Bild? „{word}“",
+  "teil4Frage": "Schreibe: Artikel + Farbe + Gegenstand. „{word}“",
   "testVersion": 3,
   "nummernAltV": {
    "1": {

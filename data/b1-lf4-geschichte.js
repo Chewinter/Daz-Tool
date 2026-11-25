@@ -507,7 +507,7 @@ registerTests({
    {
     "titel": "Ergänze (1).",
     "kurz": "Präsens/Präteritum 1",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -614,20 +614,20 @@ registerTests({
       "label": "erklären (sie/Sie, Präteritum)"
      },
      {
-      "frage": "erklären — Perfekt (Beispiel)",
+      "frage": "erklären — er — Perfekt",
       "antwort": [
        "hat erklärt",
        "er hat erklärt"
       ],
-      "label": "erklären — Perfekt"
+      "label": "erklären (er, Perfekt)"
      },
      {
-      "frage": "erklären — Futur I (Beispiel)",
+      "frage": "erklären — er — Futur I",
       "antwort": [
        "wird erklären",
        "er wird erklären"
       ],
-      "label": "erklären — Futur I"
+      "label": "erklären (er, Futur I)"
      },
      {
       "frage": "sich anschließen — ich — Präsens",
@@ -734,27 +734,27 @@ registerTests({
       "label": "sich anschließen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "sich anschließen — Perfekt (Beispiel)",
+      "frage": "sich anschließen — sie — Perfekt",
       "antwort": [
        "hat sich angeschlossen",
        "sie hat sich angeschlossen"
       ],
-      "label": "sich anschließen — Perfekt"
+      "label": "sich anschließen (sie, Perfekt)"
      },
      {
-      "frage": "sich anschließen — Futur I (Beispiel)",
+      "frage": "sich anschließen — sie — Futur I",
       "antwort": [
        "wird sich anschließen",
        "sie wird sich anschließen"
       ],
-      "label": "sich anschließen — Futur I"
+      "label": "sich anschließen (sie, Futur I)"
      }
     ]
    },
    {
     "titel": "Ergänze (2).",
     "kurz": "Präsens/Präteritum 2",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -861,20 +861,20 @@ registerTests({
       "label": "aufgeben (sie/Sie, Präteritum)"
      },
      {
-      "frage": "aufgeben — Perfekt (Beispiel)",
+      "frage": "aufgeben — sie — Perfekt",
       "antwort": [
        "hat aufgegeben",
        "sie hat aufgegeben"
       ],
-      "label": "aufgeben — Perfekt"
+      "label": "aufgeben (sie, Perfekt)"
      },
      {
-      "frage": "aufgeben — Futur I (Beispiel)",
+      "frage": "aufgeben — sie — Futur I",
       "antwort": [
        "wird aufgeben",
        "sie wird aufgeben"
       ],
-      "label": "aufgeben — Futur I"
+      "label": "aufgeben (sie, Futur I)"
      },
      {
       "frage": "unterzeichnen — ich — Präsens",
@@ -979,27 +979,27 @@ registerTests({
       "label": "unterzeichnen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "unterzeichnen — Perfekt (Beispiel)",
+      "frage": "unterzeichnen — er — Perfekt",
       "antwort": [
        "hat unterzeichnet",
        "er hat unterzeichnet"
       ],
-      "label": "unterzeichnen — Perfekt"
+      "label": "unterzeichnen (er, Perfekt)"
      },
      {
-      "frage": "unterzeichnen — Futur I (Beispiel)",
+      "frage": "unterzeichnen — er — Futur I",
       "antwort": [
        "wird unterzeichnen",
        "er wird unterzeichnen"
       ],
-      "label": "unterzeichnen — Futur I"
+      "label": "unterzeichnen (er, Futur I)"
      }
     ]
    },
    {
     "titel": "Ergänze (3).",
     "kurz": "Präsens/Präteritum 3",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -1106,20 +1106,20 @@ registerTests({
       "label": "angreifen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "angreifen — Perfekt (Beispiel)",
+      "frage": "angreifen — sie — Perfekt",
       "antwort": [
        "hat angegriffen",
        "sie hat angegriffen"
       ],
-      "label": "angreifen — Perfekt"
+      "label": "angreifen (sie, Perfekt)"
      },
      {
-      "frage": "angreifen — Futur I (Beispiel)",
+      "frage": "angreifen — sie — Futur I",
       "antwort": [
        "wird angreifen",
        "sie wird angreifen"
       ],
-      "label": "angreifen — Futur I"
+      "label": "angreifen (sie, Futur I)"
      },
      {
       "frage": "verlieren — ich — Präsens",
@@ -1224,27 +1224,27 @@ registerTests({
       "label": "verlieren (sie/Sie, Präteritum)"
      },
      {
-      "frage": "verlieren — Perfekt (Beispiel)",
+      "frage": "verlieren — er — Perfekt",
       "antwort": [
        "hat verloren",
        "er hat verloren"
       ],
-      "label": "verlieren — Perfekt"
+      "label": "verlieren (er, Perfekt)"
      },
      {
-      "frage": "verlieren — Futur I (Beispiel)",
+      "frage": "verlieren — er — Futur I",
       "antwort": [
        "wird verlieren",
        "er wird verlieren"
       ],
-      "label": "verlieren — Futur I"
+      "label": "verlieren (er, Futur I)"
      }
     ]
    },
    {
     "titel": "Ergänze (4).",
     "kurz": "Präsens/Präteritum 4",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -1351,20 +1351,20 @@ registerTests({
       "label": "aufteilen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "aufteilen — Perfekt (Beispiel)",
+      "frage": "aufteilen — er — Perfekt",
       "antwort": [
        "hat aufgeteilt",
        "er hat aufgeteilt"
       ],
-      "label": "aufteilen — Perfekt"
+      "label": "aufteilen (er, Perfekt)"
      },
      {
-      "frage": "aufteilen — Futur I (Beispiel)",
+      "frage": "aufteilen — er — Futur I",
       "antwort": [
        "wird aufteilen",
        "er wird aufteilen"
       ],
-      "label": "aufteilen — Futur I"
+      "label": "aufteilen (er, Futur I)"
      },
      {
       "frage": "flüchten — ich — Präsens",
@@ -1469,27 +1469,27 @@ registerTests({
       "label": "flüchten (sie/Sie, Präteritum)"
      },
      {
-      "frage": "flüchten — Perfekt (Beispiel)",
+      "frage": "flüchten — er — Perfekt",
       "antwort": [
        "ist geflüchtet",
        "er ist geflüchtet"
       ],
-      "label": "flüchten — Perfekt"
+      "label": "flüchten (er, Perfekt)"
      },
      {
-      "frage": "flüchten — Futur I (Beispiel)",
+      "frage": "flüchten — er — Futur I",
       "antwort": [
        "wird flüchten",
        "er wird flüchten"
       ],
-      "label": "flüchten — Futur I"
+      "label": "flüchten (er, Futur I)"
      }
     ]
    },
    {
     "titel": "Ergänze (5).",
     "kurz": "Präsens/Präteritum 5",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -1596,20 +1596,20 @@ registerTests({
       "label": "beschließen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "beschließen — Perfekt (Beispiel)",
+      "frage": "beschließen — sie — Perfekt",
       "antwort": [
        "hat beschlossen",
        "sie hat beschlossen"
       ],
-      "label": "beschließen — Perfekt"
+      "label": "beschließen (sie, Perfekt)"
      },
      {
-      "frage": "beschließen — Futur I (Beispiel)",
+      "frage": "beschließen — sie — Futur I",
       "antwort": [
        "wird beschließen",
        "sie wird beschließen"
       ],
-      "label": "beschließen — Futur I"
+      "label": "beschließen (sie, Futur I)"
      },
      {
       "frage": "verhindern — ich — Präsens",
@@ -1714,27 +1714,27 @@ registerTests({
       "label": "verhindern (sie/Sie, Präteritum)"
      },
      {
-      "frage": "verhindern — Perfekt (Beispiel)",
+      "frage": "verhindern — sie — Perfekt",
       "antwort": [
        "hat verhindert",
        "sie hat verhindert"
       ],
-      "label": "verhindern — Perfekt"
+      "label": "verhindern (sie, Perfekt)"
      },
      {
-      "frage": "verhindern — Futur I (Beispiel)",
+      "frage": "verhindern — sie — Futur I",
       "antwort": [
        "wird verhindern",
        "sie wird verhindern"
       ],
-      "label": "verhindern — Futur I"
+      "label": "verhindern (sie, Futur I)"
      }
     ]
    },
    {
     "titel": "Ergänze (6).",
     "kurz": "Präsens/Präteritum 6",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -1841,20 +1841,20 @@ registerTests({
       "label": "protestieren (sie/Sie, Präteritum)"
      },
      {
-      "frage": "protestieren — Perfekt (Beispiel)",
+      "frage": "protestieren — sie — Perfekt",
       "antwort": [
        "hat protestiert",
        "sie hat protestiert"
       ],
-      "label": "protestieren — Perfekt"
+      "label": "protestieren (sie, Perfekt)"
      },
      {
-      "frage": "protestieren — Futur I (Beispiel)",
+      "frage": "protestieren — sie — Futur I",
       "antwort": [
        "wird protestieren",
        "sie wird protestieren"
       ],
-      "label": "protestieren — Futur I"
+      "label": "protestieren (sie, Futur I)"
      },
      {
       "frage": "ausreisen — ich — Präsens",
@@ -1959,20 +1959,20 @@ registerTests({
       "label": "ausreisen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "ausreisen — Perfekt (Beispiel)",
+      "frage": "ausreisen — er — Perfekt",
       "antwort": [
        "ist ausgereist",
        "er ist ausgereist"
       ],
-      "label": "ausreisen — Perfekt"
+      "label": "ausreisen (er, Perfekt)"
      },
      {
-      "frage": "ausreisen — Futur I (Beispiel)",
+      "frage": "ausreisen — er — Futur I",
       "antwort": [
        "wird ausreisen",
        "er wird ausreisen"
       ],
-      "label": "ausreisen — Futur I"
+      "label": "ausreisen (er, Futur I)"
      }
     ]
    },

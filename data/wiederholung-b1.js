@@ -3475,7 +3475,7 @@ registerActivities({
        "anfang": false
       },
       {
-       "frage": "Danach haben wir ___ Freundin Lena besucht, … seit zwei Jahren in Köln wohnt.",
+       "frage": "Danach haben wir ___ Freundin Lena besucht.",
        "thema": "S3",
        "id": "J07",
        "antwort": [
@@ -3486,7 +3486,7 @@ registerActivities({
        "anfang": false
       },
       {
-       "frage": "Danach haben wir … Freundin Lena besucht, ___ seit zwei Jahren in Köln wohnt.",
+       "frage": "Danach haben wir Lena besucht, ___ seit zwei Jahren in Köln wohnt.",
        "thema": "Z6",
        "id": "J08",
        "antwort": [
@@ -3526,7 +3526,7 @@ registerActivities({
        "anfang": false
       },
       {
-       "frage": "Zum Schluss ___ ein Foto von uns gemacht.",
+       "frage": "Zum Schluss ___ ein Foto von uns gemacht. (Passiv)",
        "thema": "V9",
        "id": "J12",
        "antwort": [

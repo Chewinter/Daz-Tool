@@ -1368,7 +1368,7 @@ function buildArtikelTabelle(a) {
     row.querySelectorAll('input').forEach(input => {
       input.addEventListener('blur', () => {
         const field = input.getAttribute('data-field');
-        const correct = normalizeGross(input.value) === normalizeGross(item[field]);
+        const correct = gleichGross(input.value, item[field]);   // erster Buchstabe egal außer Nomen (25.11.2026)
         input.style.borderColor = input.value.trim() === '' ? 'var(--line)' : (correct ? 'var(--good)' : 'var(--bad)');
       });
     });
@@ -1388,7 +1388,7 @@ function buildVerbenBestimmen(a) {
     `;
     const input = row.querySelector('input');
     input.addEventListener('blur', () => {
-      const correct = normalizeGross(input.value) === normalizeGross(item.antwort);
+      const correct = antwortPasst(input.value, item.antwort);   // erster Buchstabe egal außer Nomen, er/sie/es (25.11.2026)
       input.style.borderColor = input.value.trim() === '' ? 'var(--line)' : (correct ? 'var(--good)' : 'var(--bad)');
     });
     mount.appendChild(row);
@@ -1878,7 +1878,7 @@ function buildTeil4(items, labelOverride, hintOverride, gesperrt, vorherigeDaten
       if (!val) { status.textContent = ''; input.style.borderColor = 'var(--line)'; testState.teil4[item.num] = undefined; updateProgress(); return; }
       // exakt:true = Groß-/Kleinschreibung und ß zählen (Schreibaufgaben in den A1-Tests)
       const korrekt = mitLueckenKontext(input, input.value, w => item.exakt ? normalizeExakt(w) === normalizeExakt(item.correct)
-        : [item.correct].concat(item.akzeptiert || []).some(a => normalizeGross(a) === normalizeGross(w))); // akzeptiert: weitere richtige Antworten; Groß/klein zählt
+        : antwortPasst(w, [item.correct].concat(item.akzeptiert || []))); // akzeptiert: weitere richtige Antworten; Groß/klein zählt (erster Buchstabe nicht, außer Nomen)
       // Bewusst KEIN sichtbares Feedback (kein Häkchen, keine Farbe) während des Vokabeltests —
       // der Rand bleibt neutral, damit nichts auf richtig/falsch hindeutet.
       status.textContent = '';
@@ -2139,7 +2139,7 @@ function buildEingangstest(t) {
           gegebeneAntwort = input ? input.value.trim() : '';
           const val = normalizeGross(gegebeneAntwort);   // Groß/klein zählt (12.11.2026)
           const acc = f.acceptable || [f.answer];
-          istRichtig = acc.some(a => normalizeGross(a) === val);
+          istRichtig = antwortPasst(gegebeneAntwort, acc);   // erster Buchstabe egal außer Nomen (25.11.2026)
           if (!istRichtig) moeglicherTippfehler = istWahrscheinlichTippfehler(gegebeneAntwort, acc);
         } else {
           const input = mount.querySelector(`.et-input[data-idx="${i}"]`);
@@ -2210,7 +2210,7 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
       const vollerWert = stammWert(meta, gegebenerWert);
       const bewertung = (abschlussState.answered || {})[meta.key];
       let korrektAntwortAnzeige = meta.loesungText || meta.acceptable;
-      if (Array.isArray(korrektAntwortAnzeige)) korrektAntwortAnzeige = korrektAntwortAnzeige.join(' / ');
+      if (Array.isArray(korrektAntwortAnzeige)) korrektAntwortAnzeige = korrektAntwortAnzeige.slice(0, 3).join(' / ') + (korrektAntwortAnzeige.length > 3 ? ' / …' : '');   // kurz halten (25.11.2026)
       let korrekt = bewertung ? (bewertung.correct === null ? null : !!bewertung.correct) : null;
       const uebernommen = !!(abschlussState.uebernommen && abschlussState.uebernommen[meta.key] !== undefined);
       if (uebernommen) korrekt = abschlussState.uebernommen[meta.key];   // gesperrter Teil: bisherige Bewertung übernehmen
@@ -2237,6 +2237,7 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
       felderDetails,
       teileInfo: teileInfo.teile,
     };
+    if (JSON.stringify(submission).length > ABGABE_MAX_ZEICHEN) { submission.felderDetails.forEach(d => { delete d.frage; delete d.korrektAntwort; }); submission.detailsKurz = true; }   // Lehrkraft-Seite ergänzt sie (felderDetailsVoll)
   } else {
     const autoTotal = t.teil1.length + t.teil2.length + t.teil4.length;
     let autoCorrect = 0;
@@ -3697,6 +3698,7 @@ window.addEventListener('resize', vokabelZu);
 // gesendet. Klappt das Senden nicht, bleibt sie im Postausgang und wird automatisch nachgeschickt: sobald das Gerät wieder
 // online ist, alle 20 s und bei jedem Öffnen der Seite. Derselbe Schlüssel bei jedem Versuch -> nie doppelt gespeichert.
 const POSTAUSGANG = 'daz_postausgang';
+const ABGABE_MAX_ZEICHEN = 45000;   // sicher unter der Grenze einer Tabellenzelle (50 000 Zeichen)
 function postausgang() { try { return JSON.parse(localStorage.getItem(POSTAUSGANG) || '[]') || []; } catch (e) { return []; } }
 function postausgangSetzen(l) { try { localStorage.setItem(POSTAUSGANG, JSON.stringify(l)); return true; } catch (e) { return false; } }
 function postausgangIds(sl) {   // Tests/Blätter dieses Kindes, die noch im Postausgang liegen

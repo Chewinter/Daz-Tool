@@ -2679,98 +2679,126 @@ registerTests({
       "frage": "Dies___ Mantel gefällt mir.",
       "antwort": [
        "er",
-       "-er"
+       "-er",
+       "Dieser",
+       "Dieser Mantel gefällt mir."
       ]
      },
      {
       "frage": "Jen___ auch.",
       "antwort": [
        "er",
-       "-er"
+       "-er",
+       "Jener",
+       "Jener auch."
       ]
      },
      {
       "frage": "Dies___ Handtasche gefällt mir.",
       "antwort": [
        "e",
-       "-e"
+       "-e",
+       "Diese",
+       "Diese Handtasche gefällt mir."
       ]
      },
      {
       "frage": "Jen___ auch.",
       "antwort": [
        "e",
-       "-e"
+       "-e",
+       "Jene",
+       "Jene auch."
       ]
      },
      {
       "frage": "Was sagst du zu dies___ Hut?",
       "antwort": [
        "em",
-       "-em"
+       "-em",
+       "diesem",
+       "Was sagst du zu diesem Hut?"
       ]
      },
      {
       "frage": "Was sagst du zu jen___?",
       "antwort": [
        "em",
-       "-em"
+       "-em",
+       "jenem",
+       "Was sagst du zu jenem?"
       ]
      },
      {
       "frage": "Was sagst du zu dies___ Tuch?",
       "antwort": [
        "em",
-       "-em"
+       "-em",
+       "diesem",
+       "Was sagst du zu diesem Tuch?"
       ]
      },
      {
       "frage": "Was sagst du zu jen___?",
       "antwort": [
        "em",
-       "-em"
+       "-em",
+       "jenem",
+       "Was sagst du zu jenem?"
       ]
      },
      {
       "frage": "Was sagst du zu dies___ Sandalen?",
       "antwort": [
        "en",
-       "-en"
+       "-en",
+       "diesen",
+       "Was sagst du zu diesen Sandalen?"
       ]
      },
      {
       "frage": "Was sagst du zu jen___?",
       "antwort": [
        "en",
-       "-en"
+       "-en",
+       "jenen",
+       "Was sagst du zu jenen?"
       ]
      },
      {
       "frage": "Wie findest du dies___ Bikini?",
       "antwort": [
        "en",
-       "-en"
+       "-en",
+       "diesen",
+       "Wie findest du diesen Bikini?"
       ]
      },
      {
       "frage": "Wie findest du jen___?",
       "antwort": [
        "en",
-       "-en"
+       "-en",
+       "jenen",
+       "Wie findest du jenen?"
       ]
      },
      {
       "frage": "Wie findest du dies___ Bluse?",
       "antwort": [
        "e",
-       "-e"
+       "-e",
+       "diese",
+       "Wie findest du diese Bluse?"
       ]
      },
      {
       "frage": "Wie findest du jen___?",
       "antwort": [
        "e",
-       "-e"
+       "-e",
+       "jene",
+       "Wie findest du jene?"
       ]
      }
     ]

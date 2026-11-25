@@ -38,7 +38,7 @@ function analysiereAbgabe(sub) {
     A.art = 'abschluss';
     // Abgabe zu einer älteren Fassung des Tests (testVersion, z. B. A1.5 Lernfeld-Test seit 07.10.2026): nur die gespeicherten Details zeigen
     const meta = ((sub.testVersion || 1) === ((t && t.testVersion) || 1)) ? abschlussMetaFuer(sub.testId) : null;
-    const details = (sub.felderDetails && sub.felderDetails.length) ? sub.felderDetails : rekonstruiereFelderDetails(sub);
+    const details = felderDetailsVoll(sub);   // 25.11.2026: ergänzt gekürzte Details großer Abgaben
     const metaByKey = {};
     if (meta) meta.fieldMeta.forEach(m => { metaByKey[m.key] = m; });
     let keys = details.map(d => d.key);

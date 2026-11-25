@@ -72,6 +72,33 @@ function normalize(s) { return ohneEndzeichen(normalizeZeichen(s)); }
 // Satzzeichen am Ende und Leerzeichen. normalize (klein) nur noch für Suche, Tippfehler-Hinweise u. Ä.
 function normalizeGrossZeichen(s) { return vereinheitlicheText(s).replace(/ß/g, "ss"); }
 function normalizeGross(s) { return ohneEndzeichen(normalizeGrossZeichen(s)); }
+// Lukas 25.11.2026: Der ERSTE Buchstabe der Antwort ist egal („Das Regal“ = „das Regal“, „wohin“ = „Wohin“, „Verletzte“ =
+// „verletzte“) — außer die Lösung ist ein einzelnes Nomen („Papierkorb“) oder beginnt mit der Höflichkeitsform („Sie“, „Ihnen“).
+// Innerhalb der Antwort bleibt Groß/klein streng („der papierkorb“ ist falsch).
+const KEIN_NOMEN = new Set(("a b c d e f g h i j k l m n o p q r s t u v w x y z ä ö ü sch qu alle als am an anlässlich auf aufgrund aus außer außerdem außerhalb " +
+  "bei bis da dann darf das dass dein deine deinen dem den denn der des deshalb deswegen die dies diese dieser dieses doch du durch durftest durftet " +
+  "ein eine einem einen einer einige er es euer eure fahr fahre falls falsch für gegen gegenüber gestern gib habt hallo heute helft hinter hättest hört " +
+  "ich ihm ihn ihr im in isst ja jede jeder jedes kannst kein keine kommt könntest lies magst man manche mehrere mein meine mit mögt nach nein neben nicht " +
+  "nimm noch nur ob obwohl oder ohne richtig schreibt sei sein seine seit sich sie siehst so soll sprichst trotz tschüss um und uns unser unsere unter " +
+  "ungeachtet viele vom von vor vorgestern während wann warum was weil wegen welche welchem welchen welcher welches wem wen wenige wenn wer wessen wie " +
+  "wieso wieviel wir wo wofür wogegen woher wohin womit woran worauf worüber worum wozu zu zum zur zwischen übermorgen über öffne").split(" "));
+const HOEFLICH = /^(Sie|Ihnen|Ihre?[mnrs]?)(?![a-zäöüß])/;
+function istNomenLoesung(l) { return /^[A-ZÄÖÜ][a-zäöüß-]+$/.test(l) && !KEIN_NOMEN.has(l.toLowerCase()); }
+function nurErsterBuchstabeAnders(e, l) {   // e, l schon normalisiert
+  return e !== l && e.length === l.length && e.length > 0 && e.slice(1) === l.slice(1) && e.charAt(0).toLowerCase() === l.charAt(0).toLowerCase()
+    && !istNomenLoesung(l) && !HOEFLICH.test(l);
+}
+function gleichGross(eingabe, loesung) { const e = normalizeGross(eingabe), l = normalizeGross(loesung); return e === l || nurErsterBuchstabeAnders(e, l); }
+// Lukas 25.11.2026: „er sie es schnorchelt“, „er/sie/es schnorchelt“, „er, sie, es schnorchelt“ (auch „sie/Sie …“) zählen wie „er schnorchelt“
+function pronomenVarianten(s) {
+  const m = normalizeGross(s).match(/^((?:er|sie|es)(?:\s*[\/,]\s*|\s+)(?:er|sie|es)(?:(?:\s*[\/,]\s*|\s+)(?:er|sie|es))?)\s+(\S.*)$/i);
+  if (!m) return [s];
+  return [s, m[2]].concat(m[1].split(/[\s\/,]+/).map(p => p + ' ' + m[2]));
+}
+function antwortPasst(eingabe, loesungen) {
+  const L = (Array.isArray(loesungen) ? loesungen : [loesungen]).filter(a => a != null);
+  return pronomenVarianten(eingabe).some(e => L.some(l => gleichGross(e, l)));
+}
 
 // ==================== SPEICHER-BACKEND (Google Apps Script) ====================
 // Auf GitHub Pages gibt es kein window.storage (das war eine Claude-Artifact-Funktion). Diese Schicht bildet
@@ -532,7 +559,7 @@ function pruefeGrammatikItem(item, w) {
   if (item.exakt) return liste.some(a => normalizeExakt(a) === normalizeExakt(w));
   if (item.streng || item.satz) {
     const n = s => { const x = normalizeExakt(s); return (item.anfang || item.satz) ? x.charAt(0).toLowerCase() + x.slice(1) : x; };
-    return liste.some(a => n(a) === n(w));
+    return liste.some(a => n(a) === n(w) || nurErsterBuchstabeAnders(normalizeExakt(w), normalizeExakt(a)));   // 25.11.2026: erster Buchstabe egal außer Nomen
   }
   return checkAcceptable(w, item.antwort);
 }

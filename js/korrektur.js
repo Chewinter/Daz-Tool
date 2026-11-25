@@ -12,7 +12,7 @@ const KK_ARTIKEL = ['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'ei
 const KK_GENUS = { der: 'maskulin', die: 'feminin', das: 'neutral' };
 
 // Verbformen-Gitter (B1): „werfen — du — Präsens“, „es regnet — Grundform“ -> Gruppe „werfen“ / „es regnet“
-const KK_VZ = /^(.+?) — ((?:ich|du|er\/sie\/es|wir|ihr|sie\/Sie|Präsens|Präteritum|Perfekt|Futur I|Grundform)\b.*)$/;
+const KK_VZ = /^(.+?) — ((?:ich|du|er\/sie\/es|wir|ihr|sie\/Sie|er|sie|es|Präsens|Präteritum|Perfekt|Futur I|Grundform)\b.*)$/;
 function kkVerbGruppe(frage) { const m = KK_VZ.exec(String(frage || '')); return m ? m[1] : null; }
 function kkVerbRest(frage) { const m = KK_VZ.exec(String(frage || '')); return m ? m[2].replace(/\s*___\s*$/, '').replace(/:\s*$/, '') : String(frage || ''); }
 function korrekturLernfeld(testId) {

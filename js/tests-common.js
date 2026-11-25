@@ -79,10 +79,8 @@ function renderClockSVG(hour, minute, size) {
   </svg>`;
 }
 
-function checkAcceptable(value, acceptable) {   // Groß/klein zählt (Lukas 12.11.2026)
-  const v = normalizeGross(value);
-  const list = Array.isArray(acceptable) ? acceptable : [acceptable];
-  return list.some(a => normalizeGross(a) === v);
+function checkAcceptable(value, acceptable) {   // Groß/klein zählt, nur der erste Buchstabe nicht (außer Nomen) — Lukas 12./25.11.2026
+  return antwortPasst(value, acceptable);
 }
 
 // Levenshtein-Distanz: Anzahl der Einzelzeichen-Änderungen (einfügen/löschen/ersetzen) zwischen zwei Wörtern

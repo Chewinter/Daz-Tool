@@ -572,7 +572,7 @@ registerTests({
    {
     "titel": "Ergänze (1).",
     "kurz": "Präsens/Präteritum 1",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -679,20 +679,20 @@ registerTests({
       "label": "verletzen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "verletzen — Perfekt (Beispiel)",
+      "frage": "verletzen — ich — Perfekt",
       "antwort": [
        "habe verletzt",
        "ich habe verletzt"
       ],
-      "label": "verletzen — Perfekt"
+      "label": "verletzen (ich, Perfekt)"
      },
      {
-      "frage": "verletzen — Futur I (Beispiel)",
+      "frage": "verletzen — ich — Futur I",
       "antwort": [
        "werde verletzen",
        "ich werde verletzen"
       ],
-      "label": "verletzen — Futur I"
+      "label": "verletzen (ich, Futur I)"
      },
      {
       "frage": "versammeln — ich — Präsens",
@@ -799,27 +799,27 @@ registerTests({
       "label": "versammeln (sie/Sie, Präteritum)"
      },
      {
-      "frage": "versammeln — Perfekt (Beispiel)",
+      "frage": "versammeln — wir — Perfekt",
       "antwort": [
        "haben versammelt",
        "wir haben versammelt"
       ],
-      "label": "versammeln — Perfekt"
+      "label": "versammeln (wir, Perfekt)"
      },
      {
-      "frage": "versammeln — Futur I (Beispiel)",
+      "frage": "versammeln — wir — Futur I",
       "antwort": [
        "werden versammeln",
        "wir werden versammeln"
       ],
-      "label": "versammeln — Futur I"
+      "label": "versammeln (wir, Futur I)"
      }
     ]
    },
    {
     "titel": "Ergänze (2).",
     "kurz": "Präsens/Präteritum 2",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -926,20 +926,20 @@ registerTests({
       "label": "bitten (sie/Sie, Präteritum)"
      },
      {
-      "frage": "bitten — Perfekt (Beispiel)",
+      "frage": "bitten — er — Perfekt",
       "antwort": [
        "hat gebeten",
        "er hat gebeten"
       ],
-      "label": "bitten — Perfekt"
+      "label": "bitten (er, Perfekt)"
      },
      {
-      "frage": "bitten — Futur I (Beispiel)",
+      "frage": "bitten — er — Futur I",
       "antwort": [
        "wird bitten",
        "er wird bitten"
       ],
-      "label": "bitten — Futur I"
+      "label": "bitten (er, Futur I)"
      },
      {
       "frage": "sich beschweren — ich — Präsens",
@@ -1044,27 +1044,27 @@ registerTests({
       "label": "sich beschweren (sie/Sie, Präteritum)"
      },
      {
-      "frage": "sich beschweren — Perfekt (Beispiel)",
+      "frage": "sich beschweren — ich — Perfekt",
       "antwort": [
        "habe mich beschwert",
        "ich habe mich beschwert"
       ],
-      "label": "sich beschweren — Perfekt"
+      "label": "sich beschweren (ich, Perfekt)"
      },
      {
-      "frage": "sich beschweren — Futur I (Beispiel)",
+      "frage": "sich beschweren — ich — Futur I",
       "antwort": [
        "werde mich beschweren",
        "ich werde mich beschweren"
       ],
-      "label": "sich beschweren — Futur I"
+      "label": "sich beschweren (ich, Futur I)"
      }
     ]
    },
    {
     "titel": "Ergänze (3).",
     "kurz": "Präsens/Präteritum 3",
-    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt/Futur I genügt das Beispiel. Jedes Feld 0,5 Punkte (14 P.).",
+    "hinweis": "Schreibe die Formen im Präsens und im Präteritum; bei Perfekt und Futur I nur für die angegebene Person. Jedes Feld 0,5 Punkte (14 P.).",
     "art": "eingabe",
     "punkte": 0.5,
     "items": [
@@ -1171,20 +1171,20 @@ registerTests({
       "label": "wählen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "wählen — Perfekt (Beispiel)",
+      "frage": "wählen — er — Perfekt",
       "antwort": [
        "hat gewählt",
        "er hat gewählt"
       ],
-      "label": "wählen — Perfekt"
+      "label": "wählen (er, Perfekt)"
      },
      {
-      "frage": "wählen — Futur I (Beispiel)",
+      "frage": "wählen — er — Futur I",
       "antwort": [
        "wird wählen",
        "er wird wählen"
       ],
-      "label": "wählen — Futur I"
+      "label": "wählen (er, Futur I)"
      },
      {
       "frage": "zustimmen — ich — Präsens",
@@ -1289,20 +1289,20 @@ registerTests({
       "label": "zustimmen (sie/Sie, Präteritum)"
      },
      {
-      "frage": "zustimmen — Perfekt (Beispiel)",
+      "frage": "zustimmen — sie — Perfekt",
       "antwort": [
        "hat zugestimmt",
        "sie hat zugestimmt"
       ],
-      "label": "zustimmen — Perfekt"
+      "label": "zustimmen (sie, Perfekt)"
      },
      {
-      "frage": "zustimmen — Futur I (Beispiel)",
+      "frage": "zustimmen — sie — Futur I",
       "antwort": [
        "wird zustimmen",
        "sie wird zustimmen"
       ],
-      "label": "zustimmen — Futur I"
+      "label": "zustimmen (sie, Futur I)"
      }
     ]
    },
