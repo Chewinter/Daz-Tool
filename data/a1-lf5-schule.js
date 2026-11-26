@@ -1530,25 +1530,45 @@ registerTests({
     "num": 24,
     "word": "Schau das Bild an. Frage und antworte: Schreibe die Frage und die Antwort (wie: Wer ist das? – Das ist der Lehrer.).",
     "pronomen": "",
-    "bild": "A15_WW_Schuelerin"
+    "bild": "A15_WW_Schuelerin",
+    "bildfrage": {
+     "frage": "wer",
+     "artikel": "die",
+     "wort": "Schülerin"
+    }
    },
    {
     "num": 25,
     "word": "Schau das Bild an. Frage und antworte: Schreibe die Frage und die Antwort (wie: Wer ist das? – Das ist der Lehrer.).",
     "pronomen": "",
-    "bild": "A15_WW_Lampe"
+    "bild": "A15_WW_Lampe",
+    "bildfrage": {
+     "frage": "was",
+     "artikel": "die",
+     "wort": "Lampe"
+    }
    },
    {
     "num": 26,
     "word": "Schau das Bild an. Frage und antworte: Schreibe die Frage und die Antwort (wie: Wer ist das? – Das ist der Lehrer.).",
     "pronomen": "",
-    "bild": "A15_WW_Hausmeister"
+    "bild": "A15_WW_Hausmeister",
+    "bildfrage": {
+     "frage": "wer",
+     "artikel": "der",
+     "wort": "Hausmeister"
+    }
    },
    {
     "num": 27,
     "word": "Schau das Bild an. Frage und antworte: Schreibe die Frage und die Antwort (wie: Wer ist das? – Das ist der Lehrer.).",
     "pronomen": "",
-    "bild": "A15_WW_Fueller"
+    "bild": "A15_WW_Fueller",
+    "bildfrage": {
+     "frage": "was",
+     "artikel": "der",
+     "wort": "Füller"
+    }
    }
   ],
   "teil4": [

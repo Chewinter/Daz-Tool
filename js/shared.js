@@ -737,6 +737,44 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => {
 
 // Antwort/Lösung in Anführungszeichen zeigen — außer sie enthält schon welche (wörtliche Rede: sonst „Monika ruft: „…““, Merkliste 14.11.2026, Punkt 15)
 function zitat(t) { const x = String(t == null ? '' : t); return /[„“"”]/.test(x) ? escapeHtml(x) : '„' + escapeHtml(x) + '“'; }
+// 26.11.2026: Bildfrage „Wer/Was ist das? – Das ist der/die/das …“ mit eigenem Prüfwort je Bild (item.bildfrage: frage, artikel, wort).
+// Fehlende Leerzeichen/Satzzeichen zwischen Frage und Antwort sind egal; kleine Tippfehler -> ⚠ (Lehrkraft entscheidet).
+function t3Bildfrage(bf, satz) {
+  const fw = bf.frage === 'wer' ? 'wer' : 'was', andere = fw === 'wer' ? 'was' : 'wer';
+  const ziel = (fw === 'wer' ? 'Wer' : 'Was') + ' ist das? – Das ist ' + bf.artikel + ' ' + bf.wort + '.';
+  const k = T3_WORT(satz).replace(/ /g, ''), wort = T3_WORT(bf.wort), soll = fw + 'istdas' + 'dasist' + bf.artikel + wort;
+  if (k === soll) return { korrekt: true, grund: 'automatisch geprüft' };
+  if (k.indexOf(andere + 'istdas') === 0) return { korrekt: false, grund: 'Frage: „' + (fw === 'wer' ? 'Wer' : 'Was') + ' ist das?“ — richtig: ' + ziel };
+  const artikelFalsch = ['der', 'die', 'das'].filter(a => a !== bf.artikel).some(a => k.indexOf('dasist' + a + wort) >= 0);
+  if (artikelFalsch) return { korrekt: false, grund: 'Artikel: „' + bf.artikel + ' ' + bf.wort + '“ — richtig: ' + ziel };
+  const tokens = T3_WORT(satz).split(' ').filter(Boolean);
+  const tipp = w => typeof istWahrscheinlichTippfehler === 'function' && tokens.some(t => istWahrscheinlichTippfehler(t, w));
+  if (k.indexOf(wort) < 0 && !tipp(wort)) return { korrekt: false, grund: 'fehlt: ' + bf.wort + ' — richtig: ' + ziel };
+  if (k.indexOf('dasist') === 0 || k.indexOf('istdas') < 0 && levenshtein(k, soll) > 3) return { korrekt: false, grund: 'Frage und Antwort schreiben — richtig: ' + ziel };
+  if (levenshtein(k, soll) <= 3) return { korrekt: null, grund: '⚠ möglicher Schreibfehler — richtig: ' + ziel };
+  return { korrekt: null, grund: 'bitte prüfen — richtig: ' + ziel };
+}
+// Wort in der Schreibung der Aufgabe („stadttour“ -> „Stadttour“)
+function t3Schreibung(item, w) {
+  const o = String(item.word || '').split(/[^\p{L}\p{N}]+/u).find(x => x && T3_WORT(x) === w);
+  return o || w;
+}
+// 26.11.2026 (Lukas): Verb, Pronomen, Artikel o. Ä. mitten im Satz großgeschrieben („Ich Möchte …“) ist falsch.
+// Nomen (groß) und die Höflichkeitsform (Sie, Ihnen, Ihr …) bleiben erlaubt; nach . ! ? : und am Anfang einer Rede ist groß richtig.
+let T3_KLEIN_MITTE = null;
+function t3GrossMitte(s) {
+  if (!T3_KLEIN_MITTE) T3_KLEIN_MITTE = new Set([...KEIN_NOMEN].filter(w => w.length > 1 && !/^(sie|ihr|ihre|ihren|ihrem|ihrer|ihres|ihnen)$/.test(w)).concat(
+    ('möchte möchtest möchten möchtet kann kannst können könnt muss musst müssen müsst will willst wollen wollt darf darfst dürfen dürft ' +
+     'soll sollst sollen sollt bin bist ist sind seid war waren habe hast hat haben habt hatte werde wirst wird werden werdet gehe gehst geht gehen ' +
+     'fahre fährst fährt fahren mache machst macht machen spiele spielst spielt spielen gerne gern sehr auch immer oft').split(' ')));
+  const w = String(s || '').trim().split(/\s+/);
+  for (let i = 1; i < w.length; i++) {
+    if (/[.!?:–—-]["“”]?$/.test(w[i - 1]) || /^["„“]/.test(w[i])) continue;
+    const roh = w[i].replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+    if (/^\p{Lu}\p{Ll}/u.test(roh) && T3_KLEIN_MITTE.has(roh.toLowerCase())) return roh;
+  }
+  return null;
+}
 function pruefeTeil3(item, satz) {
   if (typeof window !== 'undefined' && window.TEIL3_IMMER_RICHTIG) return { korrekt: true, grund: 'Testmodus' };   // nur in den automatischen Tests (test_site.py)
   const anfangRoh = String(item.pronomen || '');
@@ -746,7 +784,10 @@ function pruefeTeil3(item, satz) {
   const tokens = T3_WORT(s).split(' ').filter(Boolean);
   const restTokens = T3_WORT(rest).split(' ').filter(Boolean);
   if (!restTokens.length) return { korrekt: false, grund: 'kein Satz geschrieben' };
+  if (item.bildfrage) { const gr = t3GrossMitte(s); return gr ? { korrekt: false, grund: 'Groß/klein: „' + gr + '“ klein schreiben' } : t3Bildfrage(item.bildfrage, s); }
   if (tokens.length < 3) return { korrekt: false, grund: 'zu kurz (kein ganzer Satz)' };
+  const gross = t3GrossMitte(s);
+  if (gross) return { korrekt: false, grund: 'Groß/klein: „' + gross + '“ klein schreiben' };
   const pf = t3Pflicht(item);
   if (pf.art === 'nebensatz') {   // „…, weil ich müde bin“: Verb am Ende (sicher erkannt nur bei häufigen Formen, sonst prüft die Lehrkraft)
     if (restTokens.length < 2) return { korrekt: false, grund: 'Nebensatz zu kurz' };
@@ -755,7 +796,12 @@ function pruefeTeil3(item, satz) {
     return { korrekt: null, grund: 'Nebensatz: Verb am Ende? bitte prüfen' };
   }
   const fehlt = pf.woerter.filter(w => !t3Enthaelt(tokens, w, pf.art));
-  if (fehlt.length && pf.art !== 'verb') return { korrekt: false, grund: 'fehlt: ' + fehlt.join(', ') };
+  if (fehlt.length && pf.art !== 'verb') {   // 26.11.2026: nur leicht anders geschrieben („Stadtour“, „stude“) -> ⚠ statt „fehlt“
+    const tipp = fehlt.filter(w => !/^\d+$/.test(w) && typeof istWahrscheinlichTippfehler === 'function' && tokens.some(t => istWahrscheinlichTippfehler(t, w)));
+    const echt = fehlt.filter(w => tipp.indexOf(w) < 0);
+    if (echt.length) return { korrekt: false, grund: 'fehlt: ' + echt.map(w => t3Schreibung(item, w)).join(', ') };
+    return { korrekt: null, grund: '⚠ möglicher Schreibfehler: ' + tipp.map(w => '„' + t3Schreibung(item, w) + '“').join(', ') };
+  }
   if (fehlt.length) {
     // Verb in keiner Form erkannt: Teilt kein Wort die ersten zwei Buchstaben, fehlt es sicher; sonst unklar (trennbar, unregelmäßig)
     const anf = fehlt[0].slice(0, 2);
