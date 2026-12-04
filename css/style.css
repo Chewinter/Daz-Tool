@@ -967,6 +967,19 @@ h2.auftrag-nr { font-family: -apple-system, "Segoe UI", sans-serif !important; f
 .sprung-knopf:active { background: var(--good-bg); }
 /* Sehr lange Wörter (Zahlwörter wie „dreihundertachtundneunzigtausend…“) dürfen am Handy umbrechen (15.11.2026) */
 .blatt-saetze li, .blatt-merk td, .blatt-merk th, .blatt-tab td, .blatt-text p, .wl td { overflow-wrap: anywhere; }
+/* Freitag „Meine Woche“ (03.12.2026): Leitfragen, Übersetzung auf Knopfdruck, zwei große Schreibfelder */
+.woche-fragen { margin: 12px 0 6px; padding-left: 22px; font-size: 17px; line-height: 1.45; }
+.woche-fragen li { margin: 4px 0; }
+.woche-ueb { display: none; color: var(--ink-soft); font-size: 15px; margin-top: 2px; }
+.woche-ueb-an .woche-ueb { display: block; }
+.woche-feld { display: block; margin: 16px 0 4px; }
+.woche-lab { display: block; font-weight: 700; font-size: 17px; }
+.woche-auftrag { display: block; font-size: 15px; color: var(--ink-soft); margin: 2px 0 6px; }
+.woche-feld textarea { width: 100%; box-sizing: border-box; min-height: 150px; font-size: 16px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); resize: vertical; }
+.woche-meldung { min-height: 1.4em; margin: 8px 0; font-size: 15px; }
+.woche-meldung.bad { color: var(--bad, #A33); font-weight: 600; }
+.woche-karte #wocheUebKnopf { margin-top: 4px; }
+.jetzt-post.woche-danke { background: var(--good-bg); color: var(--good); font-weight: 600; }
 
   /* ---- Übersicht (Lehrkraft-Startseite) ---- */
   .ub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }

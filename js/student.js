@@ -3951,3 +3951,224 @@ function mitParallelsaetzen(a, id, wdh) {
   wdh.hinweis = (wdh.hinweis || '') + `<p class="hint auftrag">Du bekommst ${n === 1 ? 'einen neuen Satz' : n + ' neue Sätze'} zur gleichen Regel. Lies die Erklärung noch einmal genau.</p>`;
   return Object.assign({}, a, { punkte });
 }
+
+
+// ---------------- FREITAG: „MEINE WOCHE“ (Lukas 03.12.2026) ----------------
+// Jeden Freitag in Lukas' Stunde (11:50–12:35) schreibt jedes Kind ZUERST über seine Woche: erst frei in seiner Sprache,
+// dann auf Deutsch noch einmal frei mit eigenen Worten (keine Übersetzung; Reihenfolge Lukas 04.12.2026). Gleiche Leitfragen für alle; die Fragen lassen sich in der Sprache des Kindes
+// anzeigen. Solange der Text nicht abgegeben ist, kann das Kind nichts anderes öffnen. Nach der Stunde ist das Feld weg.
+// Keine Bewertung, keine Mindestlänge. Gespeichert: wochentext:<JJJJ-MM-TT>:<kind> (Lukas holt die Texte mit
+// wochentexte_abrufen.py). Entwurf: sofort auf dem Gerät + alle 20 s als wochenentwurf:<datum>:<kind> (WLAN reißt ab).
+// Ausprobieren außerhalb der Stunde: index.html?wochetest (Lukas, Prüfkonto) — Test-Umgebung: window.WOCHE_JETZT.
+const WOCHE = { tag: 5, von: [11, 50], bis: [12, 35] };   // Freitag, Stunde von Lukas
+const WOCHE_TEXTE = {
+  de: { intro: 'Es ist Freitag. Schreibe zuerst über deine Woche. Danach geht es weiter.',
+    fragen: ['Was hast du diese Woche gemacht?', 'Was hat dir Spaß gemacht?', 'Was hat dir keinen Spaß gemacht?',
+      'Was hast du in deiner Freizeit gemacht? (Hobby, Sport, Musik …)', 'Wen hast du getroffen?',
+      'Was war in der Schule gut? Was war schwer?', 'Worauf freust du dich am Wochenende?', 'Was nimmst du dir für die nächste Woche vor?'],
+    hinweis: 'Du musst nicht alle Fragen beantworten.', deutsch: 'Schreibe jetzt auf Deutsch. Übersetze nicht: Schreibe noch einmal ganz frei mit eigenen Worten.',
+    sprache: 'Schreibe in deiner Sprache, was du willst.' },
+  ar: { intro: 'اليوم الجمعة. اكتب أولاً عن أسبوعك. بعد ذلك تكمل.',
+    fragen: ['ماذا فعلت هذا الأسبوع؟', 'ما الذي استمتعت به؟', 'ما الذي لم تستمتع به؟', 'ماذا فعلت في وقت فراغك؟ (هواية، رياضة، موسيقى …)',
+      'من قابلت؟', 'ما الذي كان جيدًا في المدرسة؟ ما الذي كان صعبًا؟', 'بماذا تتطلع في عطلة نهاية الأسبوع؟', 'ماذا تنوي أن تفعل في الأسبوع القادم؟'],
+    hinweis: 'لا يجب أن تجيب عن كل الأسئلة.', deutsch: 'اكتب الآن بالألمانية. لا تترجم: اكتب مرة أخرى بحرية تامة وبكلماتك الخاصة.', sprache: 'اكتب بلغتك ما تريد.' },
+  uk: { intro: 'Сьогодні п’ятниця. Спочатку напиши про свій тиждень. Потім можна працювати далі.',
+    fragen: ['Що ти робив/робила цього тижня?', 'Що тобі сподобалося?', 'Що тобі не сподобалося?', 'Що ти робив/робила у вільний час? (хобі, спорт, музика …)',
+      'З ким ти зустрічався/зустрічалася?', 'Що було добре в школі? Що було важко?', 'Чого ти чекаєш на вихідних?', 'Що ти плануєш на наступний тиждень?'],
+    hinweis: 'Не обов’язково відповідати на всі питання.', deutsch: 'Тепер напиши німецькою. Не перекладай: напиши ще раз зовсім вільно, своїми словами.', sprache: 'Напиши своєю мовою, що хочеш.' },
+  ru: { intro: 'Сегодня пятница. Сначала напиши о своей неделе. Потом можно работать дальше.',
+    fragen: ['Что ты делал(а) на этой неделе?', 'Что тебе понравилось?', 'Что тебе не понравилось?', 'Что ты делал(а) в свободное время? (хобби, спорт, музыка …)',
+      'С кем ты встречался (встречалась)?', 'Что было хорошо в школе? Что было трудно?', 'Чего ты ждёшь на выходных?', 'Что ты планируешь на следующую неделю?'],
+    hinweis: 'Не обязательно отвечать на все вопросы.', deutsch: 'Теперь напиши по-немецки. Не переводи: напиши ещё раз совсем свободно, своими словами.', sprache: 'Напиши на своём языке, что хочешь.' },
+  tr: { intro: 'Bugün cuma. Önce haftanı anlat. Sonra devam edersin.',
+    fragen: ['Bu hafta ne yaptın?', 'Ne hoşuna gitti?', 'Ne hoşuna gitmedi?', 'Boş zamanında ne yaptın? (hobi, spor, müzik …)',
+      'Kiminle buluştun?', 'Okulda ne iyiydi? Ne zordu?', 'Hafta sonu neyi dört gözle bekliyorsun?', 'Gelecek hafta için ne planlıyorsun?'],
+    hinweis: 'Bütün sorulara cevap vermek zorunda değilsin.', deutsch: 'Şimdi Almanca yaz. Çeviri yapma: bir kez daha tamamen serbestçe, kendi kelimelerinle yaz.', sprache: 'Kendi dilinde istediğini yaz.' },
+  fa: { intro: 'امروز جمعه است. اول درباره‌ی هفته‌ات بنویس. بعد ادامه می‌دهی.',
+    fragen: ['این هفته چه کار کردی؟', 'از چه چیزی لذت بردی؟', 'از چه چیزی خوشت نیامد؟', 'در وقت آزادت چه کار کردی؟ (سرگرمی، ورزش، موسیقی …)',
+      'چه کسی را دیدی؟', 'در مدرسه چه چیزی خوب بود؟ چه چیزی سخت بود؟', 'برای آخر هفته منتظر چه چیزی هستی؟', 'برای هفته‌ی بعد چه برنامه‌ای داری؟'],
+    hinweis: 'لازم نیست به همه‌ی سؤال‌ها جواب بدهی.', deutsch: 'حالا به آلمانی بنویس. ترجمه نکن: دوباره کاملاً آزادانه و با کلمات خودت بنویس.', sprache: 'به زبان خودت هر چه می‌خواهی بنویس.' },
+  sq: { intro: 'Sot është e premte. Fillimisht shkruaj për javën tënde. Pastaj vazhdon.',
+    fragen: ['Çfarë bëre këtë javë?', 'Çfarë të pëlqeu?', 'Çfarë nuk të pëlqeu?', 'Çfarë bëre në kohën e lirë? (hobi, sport, muzikë …)',
+      'Me kë u takove?', 'Çfarë ishte mirë në shkollë? Çfarë ishte e vështirë?', 'Çfarë pret me padurim për fundjavën?', 'Çfarë planifikon për javën e ardhshme?'],
+    hinweis: 'Nuk duhet t’u përgjigjesh të gjitha pyetjeve.', deutsch: 'Tani shkruaj në gjermanisht. Mos përkthe: shkruaj përsëri krejt lirshëm, me fjalët e tua.', sprache: 'Shkruaj në gjuhën tënde çfarë të duash.' },
+  bg: { intro: 'Днес е петък. Първо пиши за своята седмица. След това продължаваш.',
+    fragen: ['Какво прави тази седмица?', 'Какво ти хареса?', 'Какво не ти хареса?', 'Какво прави в свободното си време? (хоби, спорт, музика …)',
+      'С кого се срещна?', 'Какво беше хубаво в училище? Какво беше трудно?', 'Какво очакваш с нетърпение през уикенда?', 'Какво си планираш за следващата седмица?'],
+    hinweis: 'Не е нужно да отговаряш на всички въпроси.', deutsch: 'Сега пиши на немски. Не превеждай: пиши отново съвсем свободно, със свои думи.', sprache: 'Пиши на своя език каквото искаш.' },
+  es: { intro: 'Hoy es viernes. Primero escribe sobre tu semana. Después sigues.',
+    fragen: ['¿Qué hiciste esta semana?', '¿Qué te gustó?', '¿Qué no te gustó?', '¿Qué hiciste en tu tiempo libre? (hobby, deporte, música …)',
+      '¿Con quién te encontraste?', '¿Qué fue bien en el colegio? ¿Qué fue difícil?', '¿Qué te hace ilusión para el fin de semana?', '¿Qué te propones para la próxima semana?'],
+    hinweis: 'No tienes que contestar todas las preguntas.', deutsch: 'Ahora escribe en alemán. No traduzcas: escribe otra vez libremente, con tus propias palabras.', sprache: 'Escribe en tu idioma lo que quieras.' },
+  so: { intro: 'Maanta waa Jimce. Marka hore wax ka qor toddobaadkaaga. Kadib waad sii wadaysaa.',
+    fragen: ['Maxaad samaysay toddobaadkan?', 'Maxaad jeclaatay?', 'Maxaadan jeclaan?', 'Maxaad samaysay waqtigaaga firaaqada ah? (hiwaayad, isboorti, muusig …)',
+      'Yaad la kulantay?', 'Maxaa iskuulka ku fiicnaa? Maxaa adkaa?', 'Maxaad sugaysaa dhammaadka toddobaadka?', 'Maxaad u qorshaynaysaa toddobaadka soo socda?'],
+    hinweis: 'Uma baahnid inaad dhammaan su’aalaha ka jawaabto.', deutsch: 'Hadda ku qor Jarmal. Ha turjumin: mar kale si xor ah ugu qor erayadaada.', sprache: 'Ku qor luqaddaada waxaad rabto.' },
+  am: { intro: 'ዛሬ አርብ ነው። በመጀመሪያ ስለ ሳምንትህ ጻፍ። ከዚያ ትቀጥላለህ።',
+    fragen: ['በዚህ ሳምንት ምን አደረግህ?', 'ምን አስደሰተህ?', 'ምን አላስደሰተህም?', 'በትርፍ ጊዜህ ምን አደረግህ? (የትርፍ ጊዜ ማሳለፊያ፣ ስፖርት፣ ሙዚቃ …)',
+      'ከማን ጋር ተገናኘህ?', 'በትምህርት ቤት ምን ጥሩ ነበር? ምን ከባድ ነበር?', 'ቅዳሜና እሁድ ምን ትጠብቃለህ?', 'ለሚቀጥለው ሳምንት ምን አቅደሃል?'],
+    hinweis: 'ሁሉንም ጥያቄዎች መመለስ የለብህም።', deutsch: 'አሁን በጀርመንኛ ጻፍ። አትተርጉም፤ እንደገና በነጻነት በራስህ ቃላት ጻፍ።', sprache: 'በራስህ ቋንቋ የፈለግከውን ጻፍ።' },
+  ti: { intro: 'ሎሚ ዓርቢ እዩ። መጀመርታ ብዛዕባ ሰሙንካ ጽሓፍ። ድሕሪኡ ትቕጽል።',
+    fragen: ['ኣብዚ ሰሙን እዚ እንታይ ገበርካ?', 'እንታይ ኣሕጎሰካ?', 'እንታይ ኣይኣሕጎሰካን?', 'ኣብ ናጻ ግዜኻ እንታይ ገበርካ? (ሆቢ፣ ስፖርት፣ ሙዚቃ …)',
+      'ምስ መን ተራኺብካ?', 'ኣብ ቤት ትምህርቲ እንታይ ጽቡቕ ነይሩ? እንታይ ከቢድ ነይሩ?', 'ኣብ ቀዳመ-ሰንበት እንታይ ትጽበ?', 'ንዚመጽእ ሰሙን እንታይ መደብ ኣለካ?'],
+    hinweis: 'ንኹሉ ሕቶታት ክትምልስ ኣየድልየካን።', deutsch: 'ሕጂ ብጀርመንኛ ጽሓፍ። ኣይትተርጉም፡ ደጊምካ ብናጽነት ብናትካ ቃላት ጽሓፍ።', sprache: 'ብቋንቋኻ ዝደለኻዮ ጽሓፍ።' },
+  ku: { intro: 'ئەمڕۆ هەینییە. سەرەتا دەربارەی هەفتەکەت بنووسە. دواتر بەردەوام دەبیت.',
+    fragen: ['ئەم هەفتەیە چیت کرد؟', 'چی دڵخۆشی کردیت؟', 'چی دڵخۆشی نەکردیت؟', 'لە کاتی بەتاڵیتدا چیت کرد؟ (خولیا، وەرزش، مۆسیقا …)',
+      'کێت بینی؟', 'لە قوتابخانە چی باش بوو؟ چی قورس بوو؟', 'چاوەڕێی چی دەکەیت لە کۆتایی هەفتەدا؟', 'بۆ هەفتەی داهاتوو چی پلان دەکەیت؟'],
+    hinweis: 'پێویست ناکات وەڵامی هەموو پرسیارەکان بدەیتەوە.', deutsch: 'ئێستا بە ئەڵمانی بنووسە. وەرمەگێڕە: دووبارە بە ئازادی و بە وشەکانی خۆت بنووسە.', sprache: 'بە زمانی خۆت ئەوەی دەتەوێت بنووسە.' },
+};
+
+function wocheJetzt() { return window.WOCHE_JETZT ? new Date(window.WOCHE_JETZT) : new Date(); }
+function wocheTestModus() { try { return /[?&]wochetest\b/.test(location.search); } catch (e) { return false; } }
+function wocheAktiv() {
+  if (wocheTestModus()) return true;
+  const d = wocheJetzt(), m = d.getHours() * 60 + d.getMinutes();
+  return d.getDay() === WOCHE.tag && m >= WOCHE.von[0] * 60 + WOCHE.von[1] && m < WOCHE.bis[0] * 60 + WOCHE.bis[1];
+}
+function wocheDatum() { const d = wocheJetzt(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const wocheStand = { sl: '', abgegeben: new Set(), entwurf: {} };   // aus schuelerStand: abgegebene Daten, Server-Entwürfe
+
+// Dieselbe Anfrage wie die Startseite (schuelerStand liefert alles, was auf :<kind> endet) — keine Extra-Anfrage
+const _ladeSchuelerStandOhneWoche = ladeSchuelerStand;
+ladeSchuelerStand = async function (sl) {
+  const r = await _ladeSchuelerStandOhneWoche(sl);
+  if (r[1] && r[1].status === 'fulfilled') {
+    const ab = new Set(), ent = {};
+    ((r[1].value && r[1].value.items) || []).forEach(({ key, value }) => {
+      const t = String(key).split(':');
+      if (t.length < 3 || t[2] !== sl) return;
+      if (t[0] === 'wochentext') ab.add(t[1]);
+      else if (t[0] === 'wochenentwurf' && value) { try { ent[t[1]] = JSON.parse(value); } catch (e) { /* egal */ } }
+    });
+    wocheStand.sl = sl; wocheStand.abgegeben = ab; wocheStand.entwurf = ent;
+  }
+  return r;
+};
+function wocheFertigAufGeraet() { try { return JSON.parse(localStorage.getItem('daz_woche_fertig') || '[]'); } catch (e) { return []; } }
+function wocheAbgegeben(sl, datum) {
+  const key = 'wochentext:' + datum + ':' + sl;
+  if (wocheStand.sl === sl && wocheStand.abgegeben.has(datum)) return true;
+  if (wocheFertigAufGeraet().indexOf(key) >= 0) return true;   // schon abgeschickt (evtl. noch im Postausgang)
+  return postausgang().some(x => x.items.some(it => it.key === key));
+}
+// Ist JETZT die Wochen-Aufgabe dran? (Name gewählt, Stand geladen, Stunde läuft, noch nicht abgegeben)
+function wocheOffen() {
+  const name = document.getElementById('startName').value.trim();
+  if (!name || !progressCache.loaded || progressCache.name !== name) return false;
+  return wocheAktiv() && !wocheAbgegeben(slug(name), wocheDatum());
+}
+function wocheSperre() { return wocheOffen() && !istPruefkonto(document.getElementById('startName').value.trim()); }
+
+let wocheDanke = false, wocheFormDatum = null;
+const _renderJetztDranOhneWoche = renderJetztDran;
+renderJetztDran = function () {
+  const name = document.getElementById('startName').value.trim();
+  const f = document.getElementById('wocheForm');   // Stunde vorbei, aber das Kind schreibt noch: Formular bleibt bis zum Abschicken
+  const schreibtNoch = f && wocheFormDatum && name && !wocheAbgegeben(slug(name), wocheFormDatum) && [...f.querySelectorAll('textarea')].some(t => t.value.trim());
+  if (wocheOffen() || schreibtNoch) {
+    if (!istPruefkonto(name)) return renderWocheKarte(jetztDranBereich(), name, true);
+    _renderJetztDranOhneWoche.apply(this, arguments);   // Prüfkonto: Karte zum Ausprobieren oben, nichts gesperrt
+    const box = document.createElement('div'); jetztDranBereich().insertBefore(box, jetztDranBereich().firstChild);
+    return renderWocheKarte(box, name, false);
+  }
+  wocheFormDatum = null;
+  _renderJetztDranOhneWoche.apply(this, arguments);
+  if (wocheDanke) {
+    wocheDanke = false;
+    const el = jetztDranBereich(), d = document.createElement('div');
+    d.className = 'jetzt-post woche-danke'; d.textContent = 'Danke! Dein Text über deine Woche ist gespeichert.';
+    el.insertBefore(d, el.firstChild);
+  }
+};
+// Während der Stunde kann ein Kind ohne Wochentext nichts anderes öffnen (auch nicht über „Alle Lerninhalte“)
+const _startTestOhneWoche = startTest, _openActivityOhneWoche = openActivity;
+startTest = function () { if (wocheSperre()) { showView('view-start'); renderJetztDran(); return; } return _startTestOhneWoche.apply(this, arguments); };
+openActivity = function () { if (wocheSperre()) { showView('view-start'); renderJetztDran(); return; } return _openActivityOhneWoche.apply(this, arguments); };
+
+function wocheEntwurfKey(sl, datum) { return 'woche:' + datum + ':' + sl; }   // auf dem Gerät (lokalSichern)
+function renderWocheKarte(el, name, gesperrt) {
+  const sl = slug(name), datum = wocheDatum();
+  // Steht das Formular schon (Kind schreibt gerade), nicht neu zeichnen — sonst springt der Cursor
+  if (gesperrt) { const alles = document.getElementById('allesBereich'); if (alles) alles.classList.add('hidden'); }   // auch eine vorher aufgeklappte Liste
+  if (el.querySelector && el.querySelector('#wocheForm') && wocheFormDatum === datum) return;
+  wocheFormDatum = datum;
+  const lokal = lokalLesen(wocheEntwurfKey(sl, datum)), server = wocheStand.sl === sl ? wocheStand.entwurf[datum] : null;
+  const e = neuererEntwurf(lokal, server) || {};
+  const sp = meineSprachen(), D = WOCHE_TEXTE.de;
+  const spWahl = e.sprache && SPRACHEN[e.sprache] ? e.sprache : sp[0] || '';
+  const ueb = k => (WOCHE_TEXTE[k] ? `<span class="woche-ueb" dir="auto" lang="${k}">` : '');
+  const uebZeile = (feld, i) => sp.filter(k => WOCHE_TEXTE[k]).map(k => `${ueb(k)}${escapeHtml(i == null ? WOCHE_TEXTE[k][feld] : WOCHE_TEXTE[k][feld][i])}${UNGEPRUEFT.indexOf(k) >= 0 ? ' <span class="vok-fehlt">(noch nicht geprüft)</span>' : ''}</span>`).join('');
+  el.innerHTML = `<section class="jetzt-karte woche-karte" aria-label="Meine Woche" id="wocheForm">
+    <h2 class="jetzt-titel">Meine Woche</h2>
+    <p class="jetzt-text">${escapeHtml(D.intro)}${uebZeile('intro')}</p>
+    ${sp.some(k => WOCHE_TEXTE[k]) ? '<button type="button" class="btn small secondary" id="wocheUebKnopf" aria-pressed="false">Fragen in meiner Sprache zeigen</button>'
+      : '<label class="vok-wahl">Fragen in meiner Sprache: <select id="wocheSpWahl"><option value="">—</option>' + Object.keys(SPRACHEN).map(k => `<option value="${k}">${SPRACHEN[k]}</option>`).join('') + '</select></label>'}
+    <ol class="woche-fragen">${D.fragen.map((f, i) => `<li><span>${escapeHtml(f)}</span>${uebZeile('fragen', i)}</li>`).join('')}</ol>
+    <p class="hint">${escapeHtml(D.hinweis)}${uebZeile('hinweis')}</p>
+    <label class="woche-feld"><span class="woche-lab">1. In meiner Sprache${spWahl ? ' (' + SPRACHEN[spWahl] + ')' : ''}</span><span class="woche-auftrag">${escapeHtml(D.sprache)}${uebZeile('sprache')}</span>
+      <textarea id="wocheMs" rows="8" dir="auto" autocomplete="off" spellcheck="false">${escapeHtml(e.muttersprache || '')}</textarea></label>
+    ${spWahl ? '' : '<label class="vok-wahl">Meine Sprache: <select id="wocheMsSprache"><option value="">—</option>' + Object.keys(SPRACHEN).map(k => `<option value="${k}">${SPRACHEN[k]}</option>`).concat('<option value="andere">andere Sprache</option>').join('') + '</select></label>'}
+    <label class="woche-feld"><span class="woche-lab">2. Auf Deutsch</span><span class="woche-auftrag">${escapeHtml(D.deutsch)}${uebZeile('deutsch')}</span>
+      <textarea id="wocheDe" rows="8" dir="auto" lang="de" autocomplete="off" spellcheck="false">${escapeHtml(e.deutsch || '')}</textarea></label>
+    <p class="woche-meldung" id="wocheMeldung" role="status"></p>
+    <button type="button" class="btn jetzt-los" id="wocheSenden">Abschicken</button>
+    ${gesperrt ? '<p class="hint">Danach kannst du mit deinen anderen Aufgaben weitermachen.</p>' : '<p class="hint">Prüfkonto: Die Kinder sehen nur diese Karte, bis sie abgeschickt haben.</p>'}
+  </section>`;
+  const form = el.querySelector('#wocheForm');
+  const knopf = form.querySelector('#wocheUebKnopf');
+  if (knopf) knopf.addEventListener('click', () => { const an = form.classList.toggle('woche-ueb-an'); knopf.setAttribute('aria-pressed', an ? 'true' : 'false'); knopf.textContent = an ? 'Fragen nur auf Deutsch' : 'Fragen in meiner Sprache zeigen'; });
+  const spSel = form.querySelector('#wocheSpWahl');
+  if (spSel) spSel.addEventListener('change', () => { try { localStorage.setItem('daz_sprache', spSel.value); } catch (x) { /* egal */ } wocheEntwurfSichern(sl, datum, form); wocheFormDatum = null; renderWocheKarte(el, name, gesperrt); const f = el.querySelector('#wocheForm'); if (f && spSel.value) f.classList.add('woche-ueb-an'); });
+  form.addEventListener('input', () => { wocheEntwurfSichern(sl, datum, form); wocheAutosavePlanen(sl, datum, form); });
+  form.querySelector('#wocheSenden').addEventListener('click', () => wocheAbschicken(name, sl, datum, form, spWahl));
+}
+function wocheWerte(form, spWahl) {
+  const msSel = form.querySelector('#wocheMsSprache');
+  return { deutsch: form.querySelector('#wocheDe').value, muttersprache: form.querySelector('#wocheMs').value,
+    sprache: spWahl || (msSel && msSel.value) || '', gespeichertAm: new Date().toISOString() };
+}
+function wocheEntwurfSichern(sl, datum, form) { lokalSichern(wocheEntwurfKey(sl, datum), wocheWerte(form, meineSprachen()[0] || '')); }
+// Zusätzlich höchstens alle 20 s ans Apps Script (Gerätewechsel, Akku leer) — wie bei Tests und Grammatik
+const wocheAutosave = { timer: null, zuletzt: 0 };
+function wocheAutosavePlanen(sl, datum, form) {
+  if (wocheAutosave.timer) return;
+  wocheAutosave.timer = setTimeout(() => {
+    wocheAutosave.timer = null; wocheAutosave.zuletzt = Date.now();
+    if (!form.isConnected || wocheAbgegeben(sl, datum)) return;
+    window.storage.set('wochenentwurf:' + datum + ':' + sl, JSON.stringify(wocheWerte(form, meineSprachen()[0] || ''))).catch(() => { /* Gerät hat den Stand */ });
+  }, Math.max(1200, AUTOSAVE_ABSTAND_MS - (Date.now() - wocheAutosave.zuletzt)));
+}
+async function wocheAbschicken(name, sl, datum, form, spWahl) {
+  const w = wocheWerte(form, spWahl), meld = form.querySelector('#wocheMeldung');
+  const fehlt = !w.muttersprache.trim() ? 'Schreibe bitte zuerst etwas in deiner Sprache (Feld 1).' : !w.deutsch.trim() ? 'Schreibe bitte auch etwas auf Deutsch (Feld 2).' : '';
+  if (fehlt) { meld.textContent = fehlt; meld.className = 'woche-meldung bad'; return; }
+  const knopf = form.querySelector('#wocheSenden'); knopf.disabled = true; meld.textContent = 'Wird gespeichert …'; meld.className = 'woche-meldung';
+  clearTimeout(wocheAutosave.timer); wocheAutosave.timer = null;
+  const key = 'wochentext:' + datum + ':' + sl;
+  const wert = { name, datum, deutsch: w.deutsch.trim(), muttersprache: w.muttersprache.trim(), sprache: w.sprache, abgegebenAm: new Date().toISOString() };
+  try { localStorage.setItem('daz_woche_fertig', JSON.stringify(wocheFertigAufGeraet().concat([key]).slice(-30))); } catch (e) { /* egal */ }
+  try {
+    await abgabeSichernUndSenden([{ key, value: JSON.stringify(wert) }, { key: 'wochenentwurf:' + datum + ':' + sl, loeschen: true }], wocheEntwurfKey(sl, datum));
+  } catch (e) {
+    meld.textContent = 'Speichern hat nicht geklappt. Bitte noch einmal auf „Abschicken“ tippen.'; meld.className = 'woche-meldung bad'; knopf.disabled = false;
+    try { localStorage.setItem('daz_woche_fertig', JSON.stringify(wocheFertigAufGeraet().filter(k => k !== key))); } catch (x) { /* egal */ }
+    return;
+  }
+  if (wocheStand.sl === sl) wocheStand.abgegeben.add(datum);
+  wocheDanke = true; wocheFormDatum = null;
+  renderJetztDran();
+  window.scrollTo(0, 0);
+}
+// Beginnt die Stunde, während das Kind auf der Startseite ist: Karte erscheint von selbst (alle 30 s prüfen).
+// Ein offenes Formular bleibt nach 12:35 stehen, bis das Kind abschickt (nichts geht verloren).
+let wocheZuletztOffen = null;
+setInterval(() => {
+  if (aktuelleView !== 'view-start') return;
+  const offen = wocheOffen();
+  if (offen !== wocheZuletztOffen) {
+    wocheZuletztOffen = offen;
+    const f = document.getElementById('wocheForm');
+    const schreibt = f && [...f.querySelectorAll('textarea')].some(t => t.value.trim());
+    if (offen || !schreibt) renderJetztDran();
+  }
+}, 30000);
