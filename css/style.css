@@ -980,6 +980,10 @@ h2.auftrag-nr { font-family: -apple-system, "Segoe UI", sans-serif !important; f
 .woche-meldung.bad { color: var(--bad, #A33); font-weight: 600; }
 .woche-karte #wocheUebKnopf { margin-top: 4px; }
 .jetzt-post.woche-danke { background: var(--good-bg); color: var(--good); font-weight: 600; }
+/* Meine Woche (08.12.2026): Speicher-Anzeige, Knopf auf der Startseite */
+.woche-gesichert { min-height: 1.2em; margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+.woche-knopf-box .jetzt-extra-zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+#wocheZurueck { margin-top: 12px; }
 
   /* ---- Übersicht (Lehrkraft-Startseite) ---- */
   .ub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }

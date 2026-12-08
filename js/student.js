@@ -3958,7 +3958,8 @@ function mitParallelsaetzen(a, id, wdh) {
 // dann auf Deutsch noch einmal frei mit eigenen Worten (keine Übersetzung; Reihenfolge Lukas 04.12.2026). Gleiche Leitfragen für alle; die Fragen lassen sich in der Sprache des Kindes
 // anzeigen. Solange der Text nicht abgegeben ist, kann das Kind nichts anderes öffnen. Nach der Stunde ist das Feld weg.
 // Keine Bewertung, keine Mindestlänge. Gespeichert: wochentext:<JJJJ-MM-TT>:<kind> (Lukas holt die Texte mit
-// wochentexte_abrufen.py). Entwurf: sofort auf dem Gerät + alle 20 s als wochenentwurf:<datum>:<kind> (WLAN reißt ab).
+// wochentexte_abrufen.py). Entwurf: sofort auf dem Gerät + alle 5 s als wochenentwurf:<datum>:<kind> (WLAN reißt ab).
+// Knopf „Mein Wochenbericht“ auf der Startseite (immer): letzter Freitag schreiben/weiterschreiben/bearbeiten (08.12.).
 // Ausprobieren außerhalb der Stunde: index.html?wochetest (Lukas, Prüfkonto) — Test-Umgebung: window.WOCHE_JETZT.
 const WOCHE = { tag: 5, von: [11, 50], bis: [12, 35] };   // Freitag, Stunde von Lukas
 const WOCHE_TEXTE = {
@@ -4026,21 +4027,28 @@ function wocheAktiv() {
   return d.getDay() === WOCHE.tag && m >= WOCHE.von[0] * 60 + WOCHE.von[1] && m < WOCHE.bis[0] * 60 + WOCHE.bis[1];
 }
 function wocheDatum() { const d = wocheJetzt(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-const wocheStand = { sl: '', abgegeben: new Set(), entwurf: {} };   // aus schuelerStand: abgegebene Daten, Server-Entwürfe
+// Bezugs-Freitag für den Knopf auf der Startseite: der letzte Freitag (heute, wenn heute Freitag ist). Wer am Freitag
+// gefehlt hat, schreibt am Montag noch für diesen Freitag (Lukas 08.12.2026).
+function wocheBezugsDatum() {
+  const d = wocheJetzt(); d.setDate(d.getDate() - ((d.getDay() - WOCHE.tag + 7) % 7));
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function wocheDatumText(datum) { const t = datum.split('-'); return 'Freitag, ' + t[2] + '.' + t[1] + '.'; }
+const wocheStand = { sl: '', abgegeben: new Set(), entwurf: {}, texte: {} };   // aus schuelerStand: Abgaben (mit Text), Server-Entwürfe
 
 // Dieselbe Anfrage wie die Startseite (schuelerStand liefert alles, was auf :<kind> endet) — keine Extra-Anfrage
 const _ladeSchuelerStandOhneWoche = ladeSchuelerStand;
 ladeSchuelerStand = async function (sl) {
   const r = await _ladeSchuelerStandOhneWoche(sl);
   if (r[1] && r[1].status === 'fulfilled') {
-    const ab = new Set(), ent = {};
+    const ab = new Set(), ent = {}, texte = {};
     ((r[1].value && r[1].value.items) || []).forEach(({ key, value }) => {
       const t = String(key).split(':');
       if (t.length < 3 || t[2] !== sl) return;
-      if (t[0] === 'wochentext') ab.add(t[1]);
+      if (t[0] === 'wochentext') { ab.add(t[1]); try { texte[t[1]] = JSON.parse(value); } catch (e) { /* egal */ } }
       else if (t[0] === 'wochenentwurf' && value) { try { ent[t[1]] = JSON.parse(value); } catch (e) { /* egal */ } }
     });
-    wocheStand.sl = sl; wocheStand.abgegeben = ab; wocheStand.entwurf = ent;
+    wocheStand.sl = sl; wocheStand.abgegeben = ab; wocheStand.entwurf = ent; wocheStand.texte = texte;
   }
   return r;
 };
@@ -4051,6 +4059,13 @@ function wocheAbgegeben(sl, datum) {
   if (wocheFertigAufGeraet().indexOf(key) >= 0) return true;   // schon abgeschickt (evtl. noch im Postausgang)
   return postausgang().some(x => x.items.some(it => it.key === key));
 }
+function wocheEntwurfKey(sl, datum) { return 'woche:' + datum + ':' + sl; }   // auf dem Gerät (lokalSichern)
+// Stand eines Freitags: neuester von Gerät-Entwurf, Server-Entwurf und abgeschicktem Text
+function wocheStandFuer(sl, datum) {
+  const lokal = lokalLesen(wocheEntwurfKey(sl, datum)), server = wocheStand.sl === sl ? wocheStand.entwurf[datum] : null;
+  const ab = wocheStand.sl === sl && wocheStand.texte[datum] ? Object.assign({ gespeichertAm: wocheStand.texte[datum].bearbeitetAm || wocheStand.texte[datum].abgegebenAm }, wocheStand.texte[datum]) : null;
+  return neuererEntwurf(neuererEntwurf(lokal, server), ab);
+}
 // Ist JETZT die Wochen-Aufgabe dran? (Name gewählt, Stand geladen, Stunde läuft, noch nicht abgegeben)
 function wocheOffen() {
   const name = document.getElementById('startName').value.trim();
@@ -4059,20 +4074,24 @@ function wocheOffen() {
 }
 function wocheSperre() { return wocheOffen() && !istPruefkonto(document.getElementById('startName').value.trim()); }
 
-let wocheDanke = false, wocheFormDatum = null;
+// wocheManuell = Datum, wenn das Kind den Bericht über den Knopf geöffnet hat (jederzeit, nicht gesperrt)
+let wocheDanke = false, wocheFormDatum = null, wocheManuell = null;
 const _renderJetztDranOhneWoche = renderJetztDran;
 renderJetztDran = function () {
   const name = document.getElementById('startName').value.trim();
+  if (!name || !progressCache.loaded || progressCache.name !== name) { wocheManuell = null; wocheFormDatum = null; return _renderJetztDranOhneWoche.apply(this, arguments); }
   const f = document.getElementById('wocheForm');   // Stunde vorbei, aber das Kind schreibt noch: Formular bleibt bis zum Abschicken
-  const schreibtNoch = f && wocheFormDatum && name && !wocheAbgegeben(slug(name), wocheFormDatum) && [...f.querySelectorAll('textarea')].some(t => t.value.trim());
-  if (wocheOffen() || schreibtNoch) {
-    if (!istPruefkonto(name)) return renderWocheKarte(jetztDranBereich(), name, true);
+  const schreibtNoch = f && wocheFormDatum && !wocheAbgegeben(slug(name), wocheFormDatum) && [...f.querySelectorAll('textarea')].some(t => t.value.trim());
+  if (wocheOffen() || (schreibtNoch && !wocheManuell)) {
+    if (!istPruefkonto(name)) return renderWocheKarte(jetztDranBereich(), name, true, wocheFormDatum || wocheDatum());
     _renderJetztDranOhneWoche.apply(this, arguments);   // Prüfkonto: Karte zum Ausprobieren oben, nichts gesperrt
     const box = document.createElement('div'); jetztDranBereich().insertBefore(box, jetztDranBereich().firstChild);
-    return renderWocheKarte(box, name, false);
+    return renderWocheKarte(box, name, false, wocheDatum());
   }
+  if (wocheManuell) return renderWocheKarte(jetztDranBereich(), name, false, wocheManuell);
   wocheFormDatum = null;
   _renderJetztDranOhneWoche.apply(this, arguments);
+  wocheKnopfEinfuegen(name);
   if (wocheDanke) {
     wocheDanke = false;
     const el = jetztDranBereich(), d = document.createElement('div');
@@ -4080,27 +4099,43 @@ renderJetztDran = function () {
     el.insertBefore(d, el.firstChild);
   }
 };
+// Knopf auf der Startseite (immer da, auch nach Neuladen): letzter Freitag — schreiben, weiterschreiben oder bearbeiten
+function wocheKnopfEinfuegen(name) {
+  if (istPruefkonto(name) && !wocheTestModus()) return;
+  const el = jetztDranBereich(), sl = slug(name), datum = wocheBezugsDatum();
+  const ab = wocheAbgegeben(sl, datum), st = wocheStandFuer(sl, datum);
+  const angefangen = !ab && st && ((st.deutsch || '').trim() || (st.muttersprache || '').trim());
+  const knopfText = ab ? 'Ansehen und bearbeiten' : angefangen ? 'Weiterschreiben' : 'Schreiben';
+  const zustand = ab ? 'Abgeschickt. Du kannst ihn noch ändern.' : angefangen ? 'Angefangen, noch nicht abgeschickt.' : 'Noch nicht geschrieben.';
+  const box = document.createElement('div'); box.className = 'jetzt-extra woche-knopf-box';
+  box.innerHTML = `<div class="jetzt-extra-kopf">Mein Wochenbericht · ${escapeHtml(wocheDatumText(datum))}</div>
+    <div class="jetzt-extra-zeile">${escapeHtml(zustand)} <button type="button" class="btn small ${ab ? 'secondary' : ''}" id="wocheOeffnen">${knopfText}</button></div>`;
+  const vor = document.getElementById('jetztAlles');
+  el.insertBefore(box, vor && vor.parentNode === el ? vor : null);
+  box.querySelector('#wocheOeffnen').addEventListener('click', () => { wocheManuell = datum; wocheFormDatum = null; renderJetztDran(); window.scrollTo(0, 0); });
+}
 // Während der Stunde kann ein Kind ohne Wochentext nichts anderes öffnen (auch nicht über „Alle Lerninhalte“)
 const _startTestOhneWoche = startTest, _openActivityOhneWoche = openActivity;
 startTest = function () { if (wocheSperre()) { showView('view-start'); renderJetztDran(); return; } return _startTestOhneWoche.apply(this, arguments); };
 openActivity = function () { if (wocheSperre()) { showView('view-start'); renderJetztDran(); return; } return _openActivityOhneWoche.apply(this, arguments); };
 
-function wocheEntwurfKey(sl, datum) { return 'woche:' + datum + ':' + sl; }   // auf dem Gerät (lokalSichern)
-function renderWocheKarte(el, name, gesperrt) {
-  const sl = slug(name), datum = wocheDatum();
+function renderWocheKarte(el, name, gesperrt, datum) {
+  const sl = slug(name);
   // Steht das Formular schon (Kind schreibt gerade), nicht neu zeichnen — sonst springt der Cursor
   if (gesperrt) { const alles = document.getElementById('allesBereich'); if (alles) alles.classList.add('hidden'); }   // auch eine vorher aufgeklappte Liste
   if (el.querySelector && el.querySelector('#wocheForm') && wocheFormDatum === datum) return;
   wocheFormDatum = datum;
-  const lokal = lokalLesen(wocheEntwurfKey(sl, datum)), server = wocheStand.sl === sl ? wocheStand.entwurf[datum] : null;
-  const e = neuererEntwurf(lokal, server) || {};
+  const e = wocheStandFuer(sl, datum) || {};
+  const warAb = wocheAbgegeben(sl, datum);
   const sp = meineSprachen(), D = WOCHE_TEXTE.de;
   const spWahl = e.sprache && SPRACHEN[e.sprache] ? e.sprache : sp[0] || '';
   const ueb = k => (WOCHE_TEXTE[k] ? `<span class="woche-ueb" dir="auto" lang="${k}">` : '');
   const uebZeile = (feld, i) => sp.filter(k => WOCHE_TEXTE[k]).map(k => `${ueb(k)}${escapeHtml(i == null ? WOCHE_TEXTE[k][feld] : WOCHE_TEXTE[k][feld][i])}${UNGEPRUEFT.indexOf(k) >= 0 ? ' <span class="vok-fehlt">(noch nicht geprüft)</span>' : ''}</span>`).join('');
+  const intro = wocheManuell ? 'Schreibe über deine Woche bis ' + wocheDatumText(datum) + '.' : D.intro;
   el.innerHTML = `<section class="jetzt-karte woche-karte" aria-label="Meine Woche" id="wocheForm">
     <h2 class="jetzt-titel">Meine Woche</h2>
-    <p class="jetzt-text">${escapeHtml(D.intro)}${uebZeile('intro')}</p>
+    <div class="jetzt-wo">${escapeHtml(wocheDatumText(datum))}${warAb ? ' · schon abgeschickt, du kannst ihn ändern' : ''}</div>
+    <p class="jetzt-text">${escapeHtml(intro)}${wocheManuell ? '' : uebZeile('intro')}</p>
     ${sp.some(k => WOCHE_TEXTE[k]) ? '<button type="button" class="btn small secondary" id="wocheUebKnopf" aria-pressed="false">Fragen in meiner Sprache zeigen</button>'
       : '<label class="vok-wahl">Fragen in meiner Sprache: <select id="wocheSpWahl"><option value="">—</option>' + Object.keys(SPRACHEN).map(k => `<option value="${k}">${SPRACHEN[k]}</option>`).join('') + '</select></label>'}
     <ol class="woche-fragen">${D.fragen.map((f, i) => `<li><span>${escapeHtml(f)}</span>${uebZeile('fragen', i)}</li>`).join('')}</ol>
@@ -4110,52 +4145,83 @@ function renderWocheKarte(el, name, gesperrt) {
     ${spWahl ? '' : '<label class="vok-wahl">Meine Sprache: <select id="wocheMsSprache"><option value="">—</option>' + Object.keys(SPRACHEN).map(k => `<option value="${k}">${SPRACHEN[k]}</option>`).concat('<option value="andere">andere Sprache</option>').join('') + '</select></label>'}
     <label class="woche-feld"><span class="woche-lab">2. Auf Deutsch</span><span class="woche-auftrag">${escapeHtml(D.deutsch)}${uebZeile('deutsch')}</span>
       <textarea id="wocheDe" rows="8" dir="auto" lang="de" autocomplete="off" spellcheck="false">${escapeHtml(e.deutsch || '')}</textarea></label>
+    <p class="woche-gesichert" id="wocheGesichert" aria-live="polite"></p>
     <p class="woche-meldung" id="wocheMeldung" role="status"></p>
-    <button type="button" class="btn jetzt-los" id="wocheSenden">Abschicken</button>
-    ${gesperrt ? '<p class="hint">Danach kannst du mit deinen anderen Aufgaben weitermachen.</p>' : '<p class="hint">Prüfkonto: Die Kinder sehen nur diese Karte, bis sie abgeschickt haben.</p>'}
+    <button type="button" class="btn jetzt-los" id="wocheSenden">${warAb ? 'Änderung abschicken' : 'Abschicken'}</button>
+    ${gesperrt ? '<p class="hint">Danach kannst du mit deinen anderen Aufgaben weitermachen.</p>'
+      : wocheManuell ? '<button type="button" class="btn small secondary" id="wocheZurueck">Zurück (dein Text bleibt gespeichert)</button>'
+      : '<p class="hint">Prüfkonto: Die Kinder sehen nur diese Karte, bis sie abgeschickt haben.</p>'}
   </section>`;
   const form = el.querySelector('#wocheForm');
+  form.dataset.gesendet = (wocheAutosaveText(form, spWahl));   // was schon gespeichert ist, nicht noch einmal senden
   const knopf = form.querySelector('#wocheUebKnopf');
   if (knopf) knopf.addEventListener('click', () => { const an = form.classList.toggle('woche-ueb-an'); knopf.setAttribute('aria-pressed', an ? 'true' : 'false'); knopf.textContent = an ? 'Fragen nur auf Deutsch' : 'Fragen in meiner Sprache zeigen'; });
   const spSel = form.querySelector('#wocheSpWahl');
-  if (spSel) spSel.addEventListener('change', () => { try { localStorage.setItem('daz_sprache', spSel.value); } catch (x) { /* egal */ } wocheEntwurfSichern(sl, datum, form); wocheFormDatum = null; renderWocheKarte(el, name, gesperrt); const f = el.querySelector('#wocheForm'); if (f && spSel.value) f.classList.add('woche-ueb-an'); });
+  if (spSel) spSel.addEventListener('change', () => { try { localStorage.setItem('daz_sprache', spSel.value); } catch (x) { /* egal */ } wocheEntwurfSichern(sl, datum, form); wocheFormDatum = null; renderWocheKarte(el, name, gesperrt, datum); const f = el.querySelector('#wocheForm'); if (f && spSel.value) f.classList.add('woche-ueb-an'); });
   form.addEventListener('input', () => { wocheEntwurfSichern(sl, datum, form); wocheAutosavePlanen(sl, datum, form); });
-  form.querySelector('#wocheSenden').addEventListener('click', () => wocheAbschicken(name, sl, datum, form, spWahl));
+  form.querySelector('#wocheSenden').addEventListener('click', () => wocheAbschicken(name, sl, datum, form, spWahl, warAb));
+  const zur = form.querySelector('#wocheZurueck');
+  if (zur) zur.addEventListener('click', () => { wocheAutosaveJetzt(sl, datum, form); wocheManuell = null; wocheFormDatum = null; renderJetztDran(); });
 }
 function wocheWerte(form, spWahl) {
   const msSel = form.querySelector('#wocheMsSprache');
   return { deutsch: form.querySelector('#wocheDe').value, muttersprache: form.querySelector('#wocheMs').value,
     sprache: spWahl || (msSel && msSel.value) || '', gespeichertAm: new Date().toISOString() };
 }
+function wocheAutosaveText(form, spWahl) { const w = wocheWerte(form, spWahl); return w.muttersprache + '\u0000' + w.deutsch + '\u0000' + w.sprache; }
 function wocheEntwurfSichern(sl, datum, form) { lokalSichern(wocheEntwurfKey(sl, datum), wocheWerte(form, meineSprachen()[0] || '')); }
-// Zusätzlich höchstens alle 20 s ans Apps Script (Gerätewechsel, Akku leer) — wie bei Tests und Grammatik
-const wocheAutosave = { timer: null, zuletzt: 0 };
+// Zwischenspeichern (Lukas 08.12.2026: „alle paar Sekunden, falls was abstürzt“): auf dem Gerät bei jedem Tastendruck,
+// ans Apps Script spätestens WOCHE_AUTOSAVE_MS nach der letzten Änderung — nur wenn sich etwas geändert hat und keine
+// Anfrage mehr unterwegs ist. Dazu beim Verlassen (Zurück, App wechseln, Seite schließen).
+const WOCHE_AUTOSAVE_MS = 5000;
+const wocheAutosave = { timer: null, laeuft: false };
 function wocheAutosavePlanen(sl, datum, form) {
   if (wocheAutosave.timer) return;
-  wocheAutosave.timer = setTimeout(() => {
-    wocheAutosave.timer = null; wocheAutosave.zuletzt = Date.now();
-    if (!form.isConnected || wocheAbgegeben(sl, datum)) return;
-    window.storage.set('wochenentwurf:' + datum + ':' + sl, JSON.stringify(wocheWerte(form, meineSprachen()[0] || ''))).catch(() => { /* Gerät hat den Stand */ });
-  }, Math.max(1200, AUTOSAVE_ABSTAND_MS - (Date.now() - wocheAutosave.zuletzt)));
+  wocheAutosave.timer = setTimeout(() => { wocheAutosave.timer = null; wocheAutosaveJetzt(sl, datum, form); }, WOCHE_AUTOSAVE_MS);
 }
-async function wocheAbschicken(name, sl, datum, form, spWahl) {
+function wocheAutosaveJetzt(sl, datum, form) {
+  clearTimeout(wocheAutosave.timer); wocheAutosave.timer = null;
+  if (!form.isConnected || form.dataset.abgeschickt === '1') return;
+  const spWahl = meineSprachen()[0] || '', text = wocheAutosaveText(form, spWahl);
+  if (text === form.dataset.gesendet) return;
+  if (wocheAutosave.laeuft) { wocheAutosavePlanen(sl, datum, form); return; }   // vorige Anfrage noch unterwegs: gleich noch einmal
+  const w = wocheWerte(form, spWahl);
+  wocheAutosave.laeuft = true;
+  window.storage.set('wochenentwurf:' + datum + ':' + sl, JSON.stringify(w)).then(() => {
+    form.dataset.gesendet = text;
+    if (wocheStand.sl === sl) wocheStand.entwurf[datum] = w;
+    const g = form.querySelector('#wocheGesichert'); if (g) g.textContent = 'Zwischengespeichert ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  }, () => { /* kein Netz: Gerät hat den Stand, nächster Versuch beim nächsten Tippen */ }).finally(() => { wocheAutosave.laeuft = false; });
+}
+function wocheFormSichernBeimVerlassen() {
+  const f = document.getElementById('wocheForm'), name = document.getElementById('startName').value.trim();
+  if (f && wocheFormDatum && name) wocheAutosaveJetzt(slug(name), wocheFormDatum, f);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') wocheFormSichernBeimVerlassen(); });
+window.addEventListener('pagehide', wocheFormSichernBeimVerlassen);
+
+async function wocheAbschicken(name, sl, datum, form, spWahl, warAb) {
   const w = wocheWerte(form, spWahl), meld = form.querySelector('#wocheMeldung');
   const fehlt = !w.muttersprache.trim() ? 'Schreibe bitte zuerst etwas in deiner Sprache (Feld 1).' : !w.deutsch.trim() ? 'Schreibe bitte auch etwas auf Deutsch (Feld 2).' : '';
   if (fehlt) { meld.textContent = fehlt; meld.className = 'woche-meldung bad'; return; }
   const knopf = form.querySelector('#wocheSenden'); knopf.disabled = true; meld.textContent = 'Wird gespeichert …'; meld.className = 'woche-meldung';
-  clearTimeout(wocheAutosave.timer); wocheAutosave.timer = null;
-  const key = 'wochentext:' + datum + ':' + sl;
-  const wert = { name, datum, deutsch: w.deutsch.trim(), muttersprache: w.muttersprache.trim(), sprache: w.sprache, abgegebenAm: new Date().toISOString() };
-  try { localStorage.setItem('daz_woche_fertig', JSON.stringify(wocheFertigAufGeraet().concat([key]).slice(-30))); } catch (e) { /* egal */ }
+  clearTimeout(wocheAutosave.timer); wocheAutosave.timer = null; form.dataset.abgeschickt = '1';
+  const key = 'wochentext:' + datum + ':' + sl, jetzt = new Date().toISOString();
+  const vorher = wocheStand.sl === sl ? wocheStand.texte[datum] : null;
+  const wert = { name, datum, deutsch: w.deutsch.trim(), muttersprache: w.muttersprache.trim(), sprache: w.sprache,
+    abgegebenAm: (vorher && vorher.abgegebenAm) || jetzt };
+  if (warAb || vorher) wert.bearbeitetAm = jetzt;
+  if (!wocheAktiv() || datum !== wocheDatum()) wert.nachgeholt = true;   // nicht in der Freitagsstunde geschrieben
+  try { localStorage.setItem('daz_woche_fertig', JSON.stringify(wocheFertigAufGeraet().filter(k => k !== key).concat([key]).slice(-30))); } catch (e) { /* egal */ }
   try {
     await abgabeSichernUndSenden([{ key, value: JSON.stringify(wert) }, { key: 'wochenentwurf:' + datum + ':' + sl, loeschen: true }], wocheEntwurfKey(sl, datum));
   } catch (e) {
-    meld.textContent = 'Speichern hat nicht geklappt. Bitte noch einmal auf „Abschicken“ tippen.'; meld.className = 'woche-meldung bad'; knopf.disabled = false;
-    try { localStorage.setItem('daz_woche_fertig', JSON.stringify(wocheFertigAufGeraet().filter(k => k !== key))); } catch (x) { /* egal */ }
+    meld.textContent = 'Speichern hat nicht geklappt. Bitte noch einmal auf „Abschicken“ tippen.'; meld.className = 'woche-meldung bad'; knopf.disabled = false; form.dataset.abgeschickt = '';
+    if (!warAb) try { localStorage.setItem('daz_woche_fertig', JSON.stringify(wocheFertigAufGeraet().filter(k => k !== key))); } catch (x) { /* egal */ }
     return;
   }
-  if (wocheStand.sl === sl) wocheStand.abgegeben.add(datum);
-  wocheDanke = true; wocheFormDatum = null;
+  if (wocheStand.sl === sl) { wocheStand.abgegeben.add(datum); wocheStand.texte[datum] = wert; delete wocheStand.entwurf[datum]; }
+  wocheDanke = true; wocheFormDatum = null; wocheManuell = null;
   renderJetztDran();
   window.scrollTo(0, 0);
 }
