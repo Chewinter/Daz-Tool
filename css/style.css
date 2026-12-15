@@ -985,6 +985,21 @@ h2.auftrag-nr { font-family: -apple-system, "Segoe UI", sans-serif !important; f
 .woche-knopf-box .jetzt-extra-zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 #wocheZurueck { margin-top: 12px; }
 
+/* Wochenbericht: Antworten der Lehrkraft (15.12.2026, student_woche.js) */
+.woche-ueb.sichtbar { display: block; }
+.woche-chat-box.neu { border-left: 4px solid #E0A800; }
+.woche-chat-neu { background: #E0A800; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+.woche-chat-bericht { margin: 6px 0 10px; } .woche-chat-bericht summary { cursor: pointer; color: var(--ink-soft); }
+.woche-chat-bericht p { white-space: pre-wrap; margin: 6px 0; }
+.woche-chat-verlauf { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+.woche-msg { max-width: 90%; border-radius: 12px; padding: 8px 12px; }
+.woche-msg p { margin: 2px 0; white-space: pre-wrap; font-size: 16px; }
+.woche-msg.lk { align-self: flex-start; background: #DCEFEA; }
+.woche-msg.kind { align-self: flex-end; background: #fff; border: 1px solid var(--line, #ddd); }
+.woche-msg-wer { font-size: 12.5px; color: var(--ink-soft); }
+.woche-msg-ueb { border-top: 1px dashed rgba(0,0,0,.15); padding-top: 4px; margin-top: 4px !important; }
+.woche-meldung.ok { color: var(--ok, #2E7D32); font-weight: 600; }
+
   /* ---- Übersicht (Lehrkraft-Startseite) ---- */
   .ub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
   .ub-chip { padding: 6px 12px; border-radius: 999px; background: #EFEBDD; font-size: 14px; }
@@ -1045,4 +1060,22 @@ h2.auftrag-nr { font-family: -apple-system, "Segoe UI", sans-serif !important; f
 .ub-vokheft table { border-collapse: collapse; margin: 4px 0 10px; font-size: 14px; }
 .ub-vokheft td { border-bottom: 1px solid var(--line, #ddd); padding: 3px 10px 3px 0; vertical-align: top; }
 .ub-vokheft td:first-child { font-weight: 700; white-space: nowrap; }
+
+/* Wochenberichte + Antworten (15.12.2026, src-js/wochenberichte.js) */
+  .wb-freitag > summary { cursor: pointer; list-style: revert; }
+  .wb-neu, .wb-neu-hinweis strong { color: #8A5A00; font-weight: 700; }
+  .wb-neu-hinweis { background: #FBEFC5; padding: 6px 10px; border-radius: 8px; display: inline-block; margin: 4px 0; }
+  .wb-panel { padding: 8px 10px 14px; border-bottom: 1px solid var(--line); background: #FAF8F1; }
+  .wb-bericht { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+  .wb-bericht p, .wb-msg p { margin: 2px 0 8px; white-space: pre-wrap; }
+  .wb-lab { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+  .wb-chat { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .wb-msg { max-width: 88%; border-radius: 10px; padding: 6px 10px; }
+  .wb-lk { align-self: flex-end; background: #DCEFEA; }
+  .wb-kind { align-self: flex-start; background: #fff; border: 1px solid var(--line); }
+  .wb-wer { font-size: 12px; color: var(--ink-soft); }
+  .wb-ueb { font-size: 13px; color: var(--ink-soft); border-top: 1px dashed rgba(0,0,0,.15); padding-top: 4px; white-space: pre-wrap; }
+  .wb-ohne { font-style: italic; }
+  .wb-antwort { display: block; } .wb-antwort textarea { width: 100%; box-sizing: border-box; font: inherit; margin-top: 4px; }
+  .wb-knoepfe { margin-top: 6px; } .wb-meldung { font-size: 13px; color: var(--ink-soft); margin-left: 8px; }
 

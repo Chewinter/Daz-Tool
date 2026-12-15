@@ -3954,14 +3954,14 @@ function mitParallelsaetzen(a, id, wdh) {
 
 
 // ---------------- FREITAG: „MEINE WOCHE“ (Lukas 03.12.2026) ----------------
-// Jeden Freitag in Lukas' Stunde (11:50–12:35) schreibt jedes Kind ZUERST über seine Woche: erst frei in seiner Sprache,
+// Jeden Freitag in Lukas' Stunde (11:50–12:50) schreibt jedes Kind ZUERST über seine Woche: erst frei in seiner Sprache,
 // dann auf Deutsch noch einmal frei mit eigenen Worten (keine Übersetzung; Reihenfolge Lukas 04.12.2026). Gleiche Leitfragen für alle; die Fragen lassen sich in der Sprache des Kindes
 // anzeigen. Solange der Text nicht abgegeben ist, kann das Kind nichts anderes öffnen. Nach der Stunde ist das Feld weg.
 // Keine Bewertung, keine Mindestlänge. Gespeichert: wochentext:<JJJJ-MM-TT>:<kind> (Lukas holt die Texte mit
 // wochentexte_abrufen.py). Entwurf: sofort auf dem Gerät + alle 5 s als wochenentwurf:<datum>:<kind> (WLAN reißt ab).
 // Knopf „Mein Wochenbericht“ auf der Startseite (immer): letzter Freitag schreiben/weiterschreiben/bearbeiten (08.12.).
 // Ausprobieren außerhalb der Stunde: index.html?wochetest (Lukas, Prüfkonto) — Test-Umgebung: window.WOCHE_JETZT.
-const WOCHE = { tag: 5, von: [11, 50], bis: [12, 35] };   // Freitag, Stunde von Lukas
+const WOCHE = { tag: 5, von: [11, 50], bis: [12, 50] };   // Freitag, Stunde von Lukas (Ende 12:50 laut Lukas 15.12.2026)
 const WOCHE_TEXTE = {
   de: { intro: 'Es ist Freitag. Schreibe zuerst über deine Woche. Danach geht es weiter.',
     fragen: ['Was hast du diese Woche gemacht?', 'Was hat dir Spaß gemacht?', 'Was hat dir keinen Spaß gemacht?',
@@ -4034,21 +4034,22 @@ function wocheBezugsDatum() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 function wocheDatumText(datum) { const t = datum.split('-'); return 'Freitag, ' + t[2] + '.' + t[1] + '.'; }
-const wocheStand = { sl: '', abgegeben: new Set(), entwurf: {}, texte: {} };   // aus schuelerStand: Abgaben (mit Text), Server-Entwürfe
+const wocheStand = { sl: '', abgegeben: new Set(), entwurf: {}, texte: {}, chats: {} };   // aus schuelerStand: Abgaben (mit Text), Server-Entwürfe
 
 // Dieselbe Anfrage wie die Startseite (schuelerStand liefert alles, was auf :<kind> endet) — keine Extra-Anfrage
 const _ladeSchuelerStandOhneWoche = ladeSchuelerStand;
 ladeSchuelerStand = async function (sl) {
   const r = await _ladeSchuelerStandOhneWoche(sl);
   if (r[1] && r[1].status === 'fulfilled') {
-    const ab = new Set(), ent = {}, texte = {};
+    const ab = new Set(), ent = {}, texte = {}, chats = {};
     ((r[1].value && r[1].value.items) || []).forEach(({ key, value }) => {
       const t = String(key).split(':');
       if (t.length < 3 || t[2] !== sl) return;
       if (t[0] === 'wochentext') { ab.add(t[1]); try { texte[t[1]] = JSON.parse(value); } catch (e) { /* egal */ } }
       else if (t[0] === 'wochenentwurf' && value) { try { ent[t[1]] = JSON.parse(value); } catch (e) { /* egal */ } }
+      else if (t[0] === 'wochenchat' && value) { try { const c = JSON.parse(value); if (c && Array.isArray(c.nachrichten)) chats[t[1]] = c; } catch (e) { /* egal */ } }
     });
-    wocheStand.sl = sl; wocheStand.abgegeben = ab; wocheStand.entwurf = ent; wocheStand.texte = texte;
+    wocheStand.sl = sl; wocheStand.abgegeben = ab; wocheStand.entwurf = ent; wocheStand.texte = texte; wocheStand.chats = chats;
   }
   return r;
 };
@@ -4079,7 +4080,7 @@ let wocheDanke = false, wocheFormDatum = null, wocheManuell = null;
 const _renderJetztDranOhneWoche = renderJetztDran;
 renderJetztDran = function () {
   const name = document.getElementById('startName').value.trim();
-  if (!name || !progressCache.loaded || progressCache.name !== name) { wocheManuell = null; wocheFormDatum = null; return _renderJetztDranOhneWoche.apply(this, arguments); }
+  if (!name || !progressCache.loaded || progressCache.name !== name) { wocheManuell = null; wocheFormDatum = null; wocheChatOffen = null; return _renderJetztDranOhneWoche.apply(this, arguments); }
   const f = document.getElementById('wocheForm');   // Stunde vorbei, aber das Kind schreibt noch: Formular bleibt bis zum Abschicken
   const schreibtNoch = f && wocheFormDatum && !wocheAbgegeben(slug(name), wocheFormDatum) && [...f.querySelectorAll('textarea')].some(t => t.value.trim());
   if (wocheOffen() || (schreibtNoch && !wocheManuell)) {
@@ -4088,10 +4089,12 @@ renderJetztDran = function () {
     const box = document.createElement('div'); jetztDranBereich().insertBefore(box, jetztDranBereich().firstChild);
     return renderWocheKarte(box, name, false, wocheDatum());
   }
+  if (wocheChatOffen) return renderWocheChat(jetztDranBereich(), name, wocheChatOffen);
   if (wocheManuell) return renderWocheKarte(jetztDranBereich(), name, false, wocheManuell);
   wocheFormDatum = null;
   _renderJetztDranOhneWoche.apply(this, arguments);
   wocheKnopfEinfuegen(name);
+  wocheChatsEinfuegen(name);
   if (wocheDanke) {
     wocheDanke = false;
     const el = jetztDranBereich(), d = document.createElement('div');
@@ -4226,7 +4229,7 @@ async function wocheAbschicken(name, sl, datum, form, spWahl, warAb) {
   window.scrollTo(0, 0);
 }
 // Beginnt die Stunde, während das Kind auf der Startseite ist: Karte erscheint von selbst (alle 30 s prüfen).
-// Ein offenes Formular bleibt nach 12:35 stehen, bis das Kind abschickt (nichts geht verloren).
+// Ein offenes Formular bleibt nach 12:50 stehen, bis das Kind abschickt (nichts geht verloren).
 let wocheZuletztOffen = null;
 setInterval(() => {
   if (aktuelleView !== 'view-start') return;
@@ -4238,3 +4241,94 @@ setInterval(() => {
     if (offen || !schreibt) renderJetztDran();
   }
 }, 30000);
+
+// ---------------- ANTWORTEN DER LEHRKRAFT (Lukas 15.12.2026) ----------------
+// Lukas antwortet in der Lehrkraft-Ansicht auf Deutsch; das Apps Script übersetzt mit dem Google-Übersetzer in die Sprache
+// des Kindes (wochenchat:<datum>:<kind>, kommt mit schuelerStand). Das Kind sieht Deutsch + Übersetzung und antwortet frei
+// (in seiner Sprache oder auf Deutsch) über die Aktion wochenNachricht. Beliebig oft hin und her.
+// „Neu“ = die letzte Nachricht der Lehrkraft wurde auf diesem Gerät noch nicht geöffnet (daz_woche_gesehen).
+const WOCHE_ANTWORT_HINWEIS = {
+  de: 'Schreibe deine Antwort. Du kannst in deiner Sprache oder auf Deutsch schreiben.',
+  ar: 'اكتب ردك. يمكنك الكتابة بلغتك أو بالألمانية.', uk: 'Напиши свою відповідь. Можна писати своєю мовою або німецькою.',
+  ru: 'Напиши свой ответ. Можно писать на своём языке или по-немецки.', tr: 'Cevabını yaz. Kendi dilinde ya da Almanca yazabilirsin.',
+  fa: 'پاسخت را بنویس. می‌توانی به زبان خودت یا به آلمانی بنویسی.', sq: 'Shkruaj përgjigjen tënde. Mund të shkruash në gjuhën tënde ose në gjermanisht.',
+  bg: 'Напиши своя отговор. Можеш да пишеш на своя език или на немски.', es: 'Escribe tu respuesta. Puedes escribir en tu idioma o en alemán.',
+  so: 'Qor jawaabtaada. Waxaad ku qori kartaa luqaddaada ama Jarmal.', am: 'መልስህን ጻፍ። በራስህ ቋንቋ ወይም በጀርመንኛ መጻፍ ትችላለህ።',
+  ti: 'መልስኻ ጽሓፍ። ብቋንቋኻ ወይ ብጀርመንኛ ክትጽሕፍ ትኽእል ኢኻ።', ku: 'وەڵامەکەت بنووسە. دەتوانیت بە زمانی خۆت یان بە ئەڵمانی بنووسیت.',
+};
+let wocheChatOffen = null;   // Datum des geöffneten Gesprächs
+function wocheGesehen() { try { return JSON.parse(localStorage.getItem('daz_woche_gesehen') || '{}') || {}; } catch (e) { return {}; } }
+function wocheLetzteLk(chat) { const n = (chat && chat.nachrichten) || []; for (let i = n.length - 1; i >= 0; i--) if (n[i].von === 'lk') return n[i]; return null; }
+function wocheChatNeu(sl, datum) {
+  const c = wocheStand.sl === sl ? wocheStand.chats[datum] : null, lk = wocheLetzteLk(c);
+  return !!lk && wocheGesehen()[sl + '|' + datum] !== lk.id;
+}
+function wocheAntwortEntwurfKey(sl, datum) { return 'daz_woche_antwort:' + datum + ':' + sl; }
+function wocheAntwortEntwurf(sl, datum) { try { return JSON.parse(localStorage.getItem(wocheAntwortEntwurfKey(sl, datum)) || 'null'); } catch (e) { return null; } }
+// Startseite: je Gespräch (neueste zuerst, höchstens 3) ein Kasten „Antwort von deiner Lehrkraft“
+function wocheChatsEinfuegen(name) {
+  const sl = slug(name);
+  if (wocheStand.sl !== sl) return;
+  const daten = Object.keys(wocheStand.chats).filter(d => wocheLetzteLk(wocheStand.chats[d])).sort().reverse().slice(0, 3);
+  if (!daten.length) return;
+  const el = jetztDranBereich(), vor = document.getElementById('jetztAlles');
+  daten.forEach(datum => {
+    const neu = wocheChatNeu(sl, datum);
+    const box = document.createElement('div'); box.className = 'jetzt-extra woche-chat-box' + (neu ? ' neu' : '');
+    box.innerHTML = `<div class="jetzt-extra-kopf">${neu ? '<span class="woche-chat-neu">Neu</span> ' : ''}Antwort von deiner Lehrkraft · ${escapeHtml(wocheDatumText(datum))}</div>
+      <div class="jetzt-extra-zeile">${neu ? 'Deine Lehrkraft hat dir geschrieben.' : 'Euer Gespräch zu deinem Wochenbericht.'} <button type="button" class="btn small ${neu ? '' : 'secondary'} woche-chat-oeffnen" data-datum="${datum}">${neu ? 'Lesen und antworten' : 'Ansehen'}</button></div>`;
+    el.insertBefore(box, vor && vor.parentNode === el ? vor : null);
+    box.querySelector('.woche-chat-oeffnen').addEventListener('click', () => { wocheChatOffen = datum; renderJetztDran(); window.scrollTo(0, 0); });
+  });
+}
+function renderWocheChat(el, name, datum) {
+  const sl = slug(name), chat = (wocheStand.sl === sl && wocheStand.chats[datum]) || { nachrichten: [] };
+  const bericht = wocheStand.sl === sl ? wocheStand.texte[datum] : null;
+  const lk = wocheLetzteLk(chat);
+  if (lk) { const g = wocheGesehen(); g[sl + '|' + datum] = lk.id; try { localStorage.setItem('daz_woche_gesehen', JSON.stringify(g)); } catch (e) { /* egal */ } }
+  const sp = meineSprachen().filter(k => WOCHE_ANTWORT_HINWEIS[k]);
+  const entwurf = wocheAntwortEntwurf(sl, datum);
+  const zeit = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr'; };
+  el.innerHTML = `<section class="jetzt-karte woche-karte woche-chat" aria-label="Gespräch zu deinem Wochenbericht" id="wocheChat">
+    <h2 class="jetzt-titel">Dein Wochenbericht</h2>
+    <div class="jetzt-wo">${escapeHtml(wocheDatumText(datum))}</div>
+    ${bericht ? `<details class="woche-chat-bericht"><summary>Was du geschrieben hast</summary>
+      ${bericht.muttersprache ? `<p dir="auto">${escapeHtml(bericht.muttersprache)}</p>` : ''}${bericht.deutsch ? `<p lang="de" dir="auto">${escapeHtml(bericht.deutsch)}</p>` : ''}</details>` : ''}
+    <div class="woche-chat-verlauf">${chat.nachrichten.map(m => m.von === 'lk'
+      ? `<div class="woche-msg lk"><div class="woche-msg-wer">Deine Lehrkraft · ${zeit(m.zeit)}</div><p lang="de">${escapeHtml(m.text)}</p>${m.ueb ? `<p class="woche-msg-ueb" dir="auto"${m.sprache ? ` lang="${escapeHtml(m.sprache)}"` : ''}>${escapeHtml(m.ueb)}</p>` : ''}</div>`
+      : `<div class="woche-msg kind"><div class="woche-msg-wer">Du · ${zeit(m.zeit)}</div><p dir="auto">${escapeHtml(m.text)}</p></div>`).join('')}</div>
+    <label class="woche-feld"><span class="woche-lab">Deine Antwort</span><span class="woche-auftrag">${escapeHtml(WOCHE_ANTWORT_HINWEIS.de)}${sp.map(k => `<span class="woche-ueb sichtbar" dir="auto" lang="${k}">${escapeHtml(WOCHE_ANTWORT_HINWEIS[k])}${UNGEPRUEFT.indexOf(k) >= 0 ? ' <span class="vok-fehlt">(noch nicht geprüft)</span>' : ''}</span>`).join('')}</span>
+      <textarea id="wocheAntwort" rows="5" dir="auto" autocomplete="off" spellcheck="false">${escapeHtml((entwurf && entwurf.text) || '')}</textarea></label>
+    <p class="woche-meldung" id="wocheChatMeldung" role="status"></p>
+    <button type="button" class="btn jetzt-los" id="wocheAntwortSenden">Abschicken</button>
+    <button type="button" class="btn small secondary" id="wocheChatZurueck">Zurück</button>
+  </section>`;
+  const ta = el.querySelector('#wocheAntwort');
+  ta.addEventListener('input', () => {
+    const alt = wocheAntwortEntwurf(sl, datum) || {};
+    try { localStorage.setItem(wocheAntwortEntwurfKey(sl, datum), JSON.stringify({ text: ta.value, id: alt.id || '' })); } catch (e) { /* egal */ }
+  });
+  el.querySelector('#wocheChatZurueck').addEventListener('click', () => { wocheChatOffen = null; renderJetztDran(); });
+  el.querySelector('#wocheAntwortSenden').addEventListener('click', () => wocheAntwortSenden(el, name, sl, datum));
+}
+async function wocheAntwortSenden(el, name, sl, datum) {
+  const ta = el.querySelector('#wocheAntwort'), meld = el.querySelector('#wocheChatMeldung'), knopf = el.querySelector('#wocheAntwortSenden');
+  const text = ta.value.trim();
+  if (!text) { meld.textContent = 'Schreibe bitte zuerst etwas.'; meld.className = 'woche-meldung bad'; return; }
+  // Gleiche id bei jedem neuen Versuch (Netz weg): der Server speichert die Nachricht trotzdem nur einmal
+  const alt = wocheAntwortEntwurf(sl, datum) || {};
+  const id = alt.id && alt.text === ta.value ? alt.id : 'k-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  try { localStorage.setItem(wocheAntwortEntwurfKey(sl, datum), JSON.stringify({ text: ta.value, id })); } catch (e) { /* egal */ }
+  knopf.disabled = true; ta.disabled = true; meld.textContent = 'Wird gesendet …'; meld.className = 'woche-meldung';
+  try {
+    const r = await api({ action: 'wochenNachricht', datum, text, id });
+    if (!r || !r.chat) throw new Error('keine Antwort');
+    if (wocheStand.sl === sl) wocheStand.chats[datum] = r.chat;
+    try { localStorage.removeItem(wocheAntwortEntwurfKey(sl, datum)); } catch (e) { /* egal */ }
+    renderWocheChat(el, name, datum);
+    const m = el.querySelector('#wocheChatMeldung'); if (m) { m.textContent = 'Danke! Deine Antwort ist gesendet.'; m.className = 'woche-meldung ok'; }
+  } catch (e) {
+    knopf.disabled = false; ta.disabled = false;
+    meld.textContent = 'Senden hat nicht geklappt. Dein Text bleibt hier. Bitte noch einmal auf „Abschicken“ tippen.'; meld.className = 'woche-meldung bad';
+  }
+}

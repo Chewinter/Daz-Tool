@@ -100,9 +100,11 @@ async function ladeUebersichtsdaten() {
   // die Abgabe-Schlüssel und — samt Wert — alles, was mit status:/testprogress:/manualaccess:/activitydone: beginnt.
   const [subRes, sammel] = await Promise.all([
     window.storage.list('submission:', true),
-    window.storage.listByPrefix(['status:', 'testprogress:', 'manualaccess:', 'activitydone:', 'uebmeldung:'], true).catch(() => null),
+    window.storage.listByPrefix(['status:', 'testprogress:', 'manualaccess:', 'activitydone:', 'uebmeldung:', 'wochentext:', 'wochenchat:', 'wochenlk:'], true).catch(() => null),
   ]);
   const sammelItems = sammel && Array.isArray(sammel.items) ? sammel.items : null;
+  // Wochenberichte + Antworten (15.12.2026, wochenberichte.js)
+  if (typeof wochenItems !== 'undefined') wochenItems = (sammelItems || []).filter(x => /^woche(ntext|nchat|nlk):/.test(String(x.key)));
   uebMeldungen = (sammelItems || []).filter(x => String(x.key).indexOf('uebmeldung:') === 0)
     .map(x => { try { return Object.assign({ key: x.key }, JSON.parse(x.value)); } catch (e) { return null; } }).filter(x => x && !x.geprueft);
   const actRes = sammelItems ? { keys: sammelItems.map(x => x.key).filter(k => k.indexOf('activitydone:') === 0) } : await window.storage.list('activitydone:', true);
@@ -269,7 +271,7 @@ function rendereUebersicht() {
     <span class="ub-chip ${A.wartet.length + A.heft.length ? 'gelb' : ''}"><strong>${A.wartet.length + A.heft.length}</strong> warten auf dich</span>
     <span class="ub-chip ${A.zettel.length ? 'orange' : ''}"><strong>${A.zettel.length}</strong> Korrektur auf dem Blatt</span>
     <span class="ub-chip ${A.wiederholen.length ? 'rot' : ''}"><strong>${A.wiederholen.length}</strong> Wiederholung${A.wiederholen.length === 1 ? '' : 'en'} frei</span>
-    <span class="ub-chip"><strong>${A.pausiert.length}</strong> angefangen</span></div>`;
+    <span class="ub-chip"><strong>${A.pausiert.length}</strong> angefangen</span>${typeof wochenNeuAnzahl === 'function' && wochenNeuAnzahl() ? `<a class="ub-chip gelb" href="#wbStart"><strong>${wochenNeuAnzahl()}</strong> neue Antwort${wochenNeuAnzahl() === 1 ? '' : 'en'} zum Wochenbericht</a>` : ''}</div>`;
 
   // Spielbrett — ganz oben (Lukas 31.10.), danach die einzelnen Listen
   h += `<h2 class="ub-h">Wo stehen alle?</h2><div class="brett">`;
@@ -301,6 +303,8 @@ function rendereUebersicht() {
       (x.heft ? (x.heftGesehen ? '<div class="ub-komm">Heft gesehen: alle Heft-Aufgaben ✓. Falsches in „Bewerten“ auf ✗ setzen, dann abschließen.</div>'
                                : '<div class="ub-komm">+ Heft zeigen lassen und abhaken</div>') : ''))).join('') : '<p class="ub-leer">Nichts offen. Alles bewertet.</p>';
   h += '</div>';
+
+  if (typeof wochenberichteHtml === 'function') h += wochenberichteHtml();
 
   h += `<h2 class="ub-h">Liegt beim Schüler</h2>`;
   h += `<h3 class="ub-h3">Korrektur auf dem Blatt (${A.zettel.length})</h3>`;
