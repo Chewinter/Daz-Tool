@@ -100,11 +100,11 @@ async function ladeUebersichtsdaten() {
   // die Abgabe-Schlüssel und — samt Wert — alles, was mit status:/testprogress:/manualaccess:/activitydone: beginnt.
   const [subRes, sammel] = await Promise.all([
     window.storage.list('submission:', true),
-    window.storage.listByPrefix(['status:', 'testprogress:', 'manualaccess:', 'activitydone:', 'uebmeldung:', 'wochentext:', 'wochenchat:', 'wochenlk:'], true).catch(() => null),
+    window.storage.listByPrefix(['status:', 'testprogress:', 'manualaccess:', 'activitydone:', 'uebmeldung:', 'wochentext:', 'wochenchat:', 'wochenlk:', 'wochenueb:'], true).catch(() => null),
   ]);
   const sammelItems = sammel && Array.isArray(sammel.items) ? sammel.items : null;
   // Wochenberichte + Antworten (15.12.2026, wochenberichte.js)
-  if (typeof wochenItems !== 'undefined') wochenItems = (sammelItems || []).filter(x => /^woche(ntext|nchat|nlk):/.test(String(x.key)));
+  if (typeof wochenItems !== 'undefined') wochenItems = (sammelItems || []).filter(x => /^woche(ntext|nchat|nlk|nueb):/.test(String(x.key)));
   uebMeldungen = (sammelItems || []).filter(x => String(x.key).indexOf('uebmeldung:') === 0)
     .map(x => { try { return Object.assign({ key: x.key }, JSON.parse(x.value)); } catch (e) { return null; } }).filter(x => x && !x.geprueft);
   const actRes = sammelItems ? { keys: sammelItems.map(x => x.key).filter(k => k.indexOf('activitydone:') === 0) } : await window.storage.list('activitydone:', true);

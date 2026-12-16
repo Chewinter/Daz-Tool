@@ -5,6 +5,8 @@
      Sprache des Kindes und hängt die Nachricht an wochenchat:<datum>:<kind> an. Das Kind sieht Deutsch + Übersetzung,
      antwortet frei; seine Antwort kommt hier mit deutscher Übersetzung an. Beliebig oft hin und her.
    * wochenlk:<datum>:<kind> = { gelesenBis: <id> } — „Neue Antwort“ verschwindet, sobald Lukas das Gespräch öffnet.
+   * Drei Abschnitte je Bericht (Lukas 15.12.2026): 1. Muttersprache, 2. deren deutsche Übersetzung (Google-Übersetzer,
+     Aktion wochenUebersetzung, einmal übersetzt und in wochenueb:<datum>:<kind> gemerkt), 3. der deutsche Text des Kindes.
    ========================================================================== */
 
 let wochenItems = [];          // aus ladeUebersichtsdaten()
@@ -21,7 +23,7 @@ function wbFreitag(datum) { const t = String(datum).split('-'); return 'Freitag,
 // { datum: { slug: { bericht, chat, gelesenBis } } }
 function wochenDaten() {
   const d = {};
-  const fach = (datum, sl) => ((d[datum] = d[datum] || {})[sl] = d[datum][sl] || { slug: sl, datum, bericht: null, chat: { nachrichten: [] }, gelesenBis: '' });
+  const fach = (datum, sl) => ((d[datum] = d[datum] || {})[sl] = d[datum][sl] || { slug: sl, datum, bericht: null, chat: { nachrichten: [] }, gelesenBis: '', ueb: null });
   wochenItems.forEach(({ key, value }) => {
     const t = String(key).split(':'); if (t.length < 3) return;
     let v = null; try { v = JSON.parse(value); } catch (e) { return; }
@@ -29,6 +31,7 @@ function wochenDaten() {
     if (t[0] === 'wochentext') fach(t[1], t[2]).bericht = v;
     else if (t[0] === 'wochenchat' && Array.isArray(v.nachrichten)) fach(t[1], t[2]).chat = v;
     else if (t[0] === 'wochenlk') fach(t[1], t[2]).gelesenBis = v.gelesenBis || '';
+    else if (t[0] === 'wochenueb') fach(t[1], t[2]).ueb = v;
   });
   return d;
 }
@@ -81,8 +84,9 @@ function wbPanelHtml(e) {
   const b = e.bericht, sp = b && b.sprache ? wbSprachName(b.sprache) : '';
   let h = '<div class="wb-panel">';
   if (b) {
-    h += `<div class="wb-bericht"><div class="wb-lab">In seiner Sprache${sp ? ' (' + escapeHtml(sp) + ')' : ''}:</div><p dir="auto">${escapeHtml(b.muttersprache || '–')}</p>
-      <div class="wb-lab">Auf Deutsch:</div><p dir="auto" lang="de">${escapeHtml(b.deutsch || '–')}</p></div>`;
+    h += `<div class="wb-bericht"><div class="wb-lab">1. In seiner Sprache${sp ? ' (' + escapeHtml(sp) + ')' : ''}:</div><p dir="auto">${escapeHtml(b.muttersprache || '–')}</p>
+      <div class="wb-lab">2. Übersetzung ins Deutsche <span class="wb-klein">(Google-Übersetzer, kann holpern)</span>:</div>${wbUebHtml(e)}
+      <div class="wb-lab">3. Auf Deutsch (selbst geschrieben):</div><p dir="auto" lang="de">${escapeHtml(b.deutsch || '–')}</p></div>`;
   }
   const n = e.chat.nachrichten;
   if (n.length) {
@@ -96,6 +100,43 @@ function wbPanelHtml(e) {
     <div class="wb-knoepfe"><button type="button" class="btn small wb-senden">Abschicken</button> <span class="wb-meldung" role="status"></span></div></div>`;
   return h;
 }
+// ---- 2. Abschnitt: Übersetzung des Muttersprache-Textes ----
+const wbUebLaeuft = new Set(), wbUebFehler = {};
+function wbUebAktuell(e) { const b = e.bericht; return !!(b && e.ueb && e.ueb.ueb && e.ueb.quelle === String(b.muttersprache || '').slice(0, 8000)); }
+function wbUebHtml(e) {
+  const b = e.bericht, k = e.datum + '|' + e.slug;
+  if (!b || !String(b.muttersprache || '').trim()) return '<p class="wb-ueb-text wb-ohne">–</p>';
+  if (wbUebAktuell(e)) return `<p class="wb-ueb-text" lang="de">${escapeHtml(e.ueb.ueb)}</p>`;
+  if (wbUebFehler[k]) return `<p class="wb-ueb-text wb-ohne">${escapeHtml(wbUebFehler[k])} <button type="button" class="btn small secondary wb-ueb-nochmal">Nochmal übersetzen</button></p>`;
+  return '<p class="wb-ueb-text wb-ohne">Wird übersetzt …</p>';
+}
+async function wbUebersetzen(e) {
+  const k = e.datum + '|' + e.slug;
+  if (!e.bericht || !String(e.bericht.muttersprache || '').trim() || wbUebAktuell(e) || wbUebLaeuft.has(k)) return;
+  wbUebLaeuft.add(k); delete wbUebFehler[k];
+  try {
+    const r = await api({ action: 'wochenUebersetzung', datum: e.datum, slug: e.slug });
+    if (!r || !r.wert) throw new Error((r && r.error) || 'keine Antwort');
+    wbItemSetzen(`wochenueb:${e.datum}:${e.slug}`, r.wert);
+    // Kind hat seinen Text inzwischen geändert (Seite war offen): den neueren Text vom Server übernehmen
+    if (r.wert.quelle !== String(e.bericht.muttersprache || '').slice(0, 8000)) {
+      const it = wochenItems.find(x => x.key === `wochentext:${e.datum}:${e.slug}`);
+      if (it) { try { const v = JSON.parse(it.value); v.muttersprache = r.wert.quelle; it.value = JSON.stringify(v); } catch (y) { /* bleibt */ } }
+      const box0 = document.querySelector(`.wb-eintrag[data-datum="${e.datum}"][data-slug="${e.slug}"]`);
+      const neu0 = wochenDaten()[e.datum][e.slug];
+      if (box0 && neu0) { wbNeuZeichnen(box0, neu0); return; }
+    }
+  } catch (x) {
+    const m = String(x && x.message);
+    wbUebFehler[k] = /unknown_action/.test(m) ? 'Das Apps Script kennt die Übersetzung noch nicht: bitte die neue Code.gs einspielen.'
+      : /uebersetzer/.test(m) ? 'Der Google-Übersetzer hat gerade nicht geantwortet.' : 'Übersetzung hat nicht geklappt.';
+  } finally { wbUebLaeuft.delete(k); }
+  const box = document.querySelector(`.wb-eintrag[data-datum="${e.datum}"][data-slug="${e.slug}"]`);
+  const neu = wochenDaten()[e.datum] && wochenDaten()[e.datum][e.slug];
+  const ziel = box && box.querySelector('.wb-ueb-text');
+  if (ziel && neu) { const tmp = document.createElement('div'); tmp.innerHTML = wbUebHtml(neu); ziel.replaceWith(tmp.firstElementChild); }
+}
+
 // Angefangene Antwort bleibt beim Neuzeichnen (Übersicht lädt im Hintergrund nach) erhalten
 const wbEntwuerfe = {};
 function wbEntwurf(e) { return wbEntwuerfe[e.datum + '|' + e.slug] || ''; }
@@ -144,13 +185,15 @@ async function wbSenden(box, e) {
 }
 // Delegiert (ein Handler für alles), damit es auch nach wbNeuZeichnen() und nach jedem Neuzeichnen der Übersicht greift
 document.addEventListener('click', ev => {
-  const t = ev.target.closest && ev.target.closest('.wb-senden, .wb-oeffnen');
+  const t = ev.target.closest && ev.target.closest('.wb-senden, .wb-oeffnen, .wb-ueb-nochmal');
   if (!t) return;
   const x = wbEintrag(t); if (!x || !x.e) return;
   if (t.classList.contains('wb-senden')) { wbSenden(x.box, x.e); return; }
+  if (t.classList.contains('wb-ueb-nochmal')) { delete wbUebFehler[x.e.datum + '|' + x.e.slug]; const z = x.box.querySelector('.wb-ueb-text'); if (z) z.textContent = 'Wird übersetzt …'; wbUebersetzen(x.e); return; }
   const k = x.e.datum + '|' + x.e.slug;
   if (wochenOffen.has(k)) wochenOffen.delete(k); else { wochenOffen.add(k); wbGelesen(x.e); }
   wbNeuZeichnen(x.box, wochenDaten()[x.e.datum][x.e.slug]);
+  if (wochenOffen.has(k)) wbUebersetzen(wochenDaten()[x.e.datum][x.e.slug]);
 });
 document.addEventListener('input', e => {
   if (!e.target.classList || !e.target.classList.contains('wb-text')) return;

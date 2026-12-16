@@ -1076,6 +1076,8 @@ h2.auftrag-nr { font-family: -apple-system, "Segoe UI", sans-serif !important; f
   .wb-wer { font-size: 12px; color: var(--ink-soft); }
   .wb-ueb { font-size: 13px; color: var(--ink-soft); border-top: 1px dashed rgba(0,0,0,.15); padding-top: 4px; white-space: pre-wrap; }
   .wb-ohne { font-style: italic; }
+  .wb-klein { font-weight: 400; }
+  .wb-bericht p.wb-ueb-text { background: #F3F7F6; border-left: 3px solid #9CC9BE; padding: 4px 8px; border-radius: 4px; }
   .wb-antwort { display: block; } .wb-antwort textarea { width: 100%; box-sizing: border-box; font: inherit; margin-top: 4px; }
   .wb-knoepfe { margin-top: 6px; } .wb-meldung { font-size: 13px; color: var(--ink-soft); margin-left: 8px; }
 
