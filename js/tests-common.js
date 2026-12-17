@@ -817,7 +817,16 @@ function buildAbschlussGenerisch(t) {
     });
   });
 
+  // Lesetests B1 (O-16, 17.12.2026): Knopf „Text zeigen“ bleibt beim Scrollen unten sichtbar und öffnet den Text über den Fragen
+  if (t.lesetest && t.lesetext) html += `<button type="button" class="btn lese-knopf" id="leseKnopf" aria-controls="leseFenster">📄 Text zeigen</button>
+    <div class="lese-fenster hidden" id="leseFenster" role="dialog" aria-label="Text"><div class="lese-fenster-kopf"><strong>Text</strong>
+    <button type="button" class="btn small secondary" id="leseZu">Schließen</button></div><div class="lese-fenster-text">${escapeHtml(t.lesetext).replace(/\n/g, '<br><br>')}</div></div>`;
   mount.innerHTML = html;
+  if (t.lesetest && t.lesetext) {
+    const fenster = mount.querySelector('#leseFenster'), knopf = mount.querySelector('#leseKnopf');
+    knopf.addEventListener('click', () => { fenster.classList.remove('hidden'); mount.querySelector('#leseZu').focus(); });
+    mount.querySelector('#leseZu').addEventListener('click', () => { fenster.classList.add('hidden'); knopf.focus(); });
+  }
 
   abschlussState.felderGesamt = fieldMeta.length;
   abschlussState.felderBeantwortet = 0;

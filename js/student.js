@@ -153,6 +153,11 @@ async function refreshProgress() {
   CURRICULUM.forEach(lf => lf.items.forEach(id => { if (istArbeitsblatt(id) && blattZustand(id, statusInfo[id], doneTests) === 'erledigt') doneTests.add(id); }));
   // Abgaben, die noch im Postausgang auf Internet warten, zählen hier schon als abgegeben (sonst würde der Test wieder angeboten)
   postausgangIds(sl).forEach(id => { if (!istArbeitsblatt(id)) doneTests.add(id); });
+  // B1-Lesetests (O-16, 17.12.2026) kamen nachträglich in den Lernpfad: Wer im selben Lernfeld schon einen späteren Schritt
+  // abgegeben hat, muss den Lesetest davor nicht nachholen (gilt als erledigt, bleibt zum freiwilligen Üben offen).
+  CURRICULUM.forEach(lf => lf.items.forEach((id, i) => {
+    if (/_lesen\d+$/.test(id) && !doneTests.has(id) && lf.items.slice(i + 1).some(x => doneTests.has(x) || doneActs.has(x))) doneTests.add(id);
+  }));
 
   if (myRequestId !== progressRequestId) return;
 
@@ -4332,3 +4337,228 @@ async function wocheAntwortSenden(el, name, sl, datum) {
     meld.textContent = 'Senden hat nicht geklappt. Dein Text bleibt hier. Bitte noch einmal auf „Abschicken“ tippen.'; meld.className = 'woche-meldung bad';
   }
 }
+
+
+// ---------------- VOKABELKASTEN (O-15, Lukas 17.12.2026) ----------------
+// Virtueller Vokabelkasten (Leitner) vor jedem Arbeitsblatt und jedem Test. Alle Wörter starten in Fach 1; richtig -> ein Fach
+// weiter und erst nach dem Abstand des Fachs wieder gefragt; falsch (auch falscher Artikel, Groß/klein) -> zurück in Fach 1.
+// Tippfehler: Wort bleibt im Fach und kommt beim nächsten Mal wieder. Höchstens KASTEN_MAX Wörter je Abfrage.
+// Pflicht, aber ohne Bestehen: Nach dem letzten Wort geht es mit dem Blatt/Test weiter, egal wie viele richtig waren.
+// Bestand: Wörter aus den Vokabelheft-Listen der erledigten Blätter (data/vokabelkasten.js, gen_vokabelkasten.py); die
+// Übersetzungen kommen geschützt aus blatt:<id>. Beim ersten Mal nur Blätter aus dem aktuellen und dem letzten Lernfeld.
+// Gespeichert: vokabelkasten:<niveau>:<kind> = { v, t, init, b: [aufgenommene Blätter], w: { kennung: [fach, fälligAbTag,
+// richtig, falsch, zuletztMinute] }, h: [[tag, anzahl, richtig]] } — sofort auch auf dem Gerät (daz_kasten:<key>).
+// Test-Umgebung: window.KASTEN_AUS (test_site.py setzt es für alle Szenarien außer scenarios_kasten.py).
+const KASTEN_TAGE = [0, 1, 3, 7, 14, 30];   // Fach 1–6: so viele Tage bis zur nächsten Abfrage
+const KASTEN_MAX = 10, KASTEN_PAUSE_MIN = 60;   // ein gerade abgefragtes Wort kommt frühestens nach 60 Minuten wieder
+let kastenLauf = null, kastenDatenLaden = null, kastenIdx = null;
+const kastenZuletzt = {};   // Lernpfad-Eintrag -> Minute der letzten Abfrage (gleicher Eintrag kurz danach erneut geöffnet: kein zweites Mal)
+
+function kastenTag(ms) { const d = new Date(ms == null ? kastenJetzt() : ms); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+function kastenJetzt() { return window.KASTEN_JETZT ? new Date(window.KASTEN_JETZT).getTime() : Date.now(); }
+function kastenMin() { return Math.floor(kastenJetzt() / 60000); }
+function kastenLadeDaten() {
+  if (window.VOKABELKASTEN) return Promise.resolve(window.VOKABELKASTEN);
+  return kastenDatenLaden || (kastenDatenLaden = ladeSkript('data/vokabelkasten.js').then(() => window.VOKABELKASTEN || {}));
+}
+function kastenIndex(daten) {
+  if (kastenIdx) return kastenIdx;
+  kastenIdx = {};
+  Object.keys(daten).forEach(b => daten[b].forEach(([k, wort, bild, karte]) => { if (!kastenIdx[k]) kastenIdx[k] = { blatt: b, wort, bild, karte: karte || null }; }));
+  return kastenIdx;
+}
+function kastenStufe(id) { return CURRICULUM.find(s => s.items.indexOf(id) >= 0) || null; }
+function kastenLfStufen(niveau) { return CURRICULUM.filter(s => s.niveau === niveau && s.items.some(i => /_blatt\d+$/.test(i))); }
+function kastenBlattErledigt(id) {
+  const st = progressCache.statusInfo && progressCache.statusInfo[id];
+  return !!((st && (st.heft || st.heftGesehen)) || (progressCache.doneActs && progressCache.doneActs.has(id)));
+}
+// Vor welchen Einträgen? Jedes Arbeitsblatt und jeder Test (nicht Spiele, nicht der Einstufungstest).
+function kastenFuer(id) {
+  if (window.KASTEN_AUS || !id || id === 'eingangstest_a1') return null;
+  if (!(TESTS[id] || (typeof istArbeitsblatt === 'function' && istArbeitsblatt(id)))) return null;
+  const st = kastenStufe(id);
+  return st && kastenLfStufen(st.niveau).length ? st : null;
+}
+function kastenKey(niveau, name) { return 'vokabelkasten:' + niveau.toLowerCase() + ':' + slug(name); }
+async function kastenStandLaden(key) {
+  let lokal = null, server = null;
+  try { lokal = JSON.parse(localStorage.getItem('daz_kasten:' + key) || 'null'); } catch (e) { /* egal */ }
+  try { const r = await window.storage.get(key, true); if (r && r.value) server = JSON.parse(r.value); } catch (e) { /* noch keiner oder kein Netz */ }
+  const s = [lokal, server].filter(x => x && x.w).sort((a, b) => (b.t || 0) - (a.t || 0))[0];
+  return s || { v: 1, t: 0, b: [], w: {}, h: [] };
+}
+function kastenLokalSichern(L) {
+  L.stand.t = kastenJetzt();
+  try { localStorage.setItem('daz_kasten:' + L.key, JSON.stringify(L.stand)); } catch (e) { /* voll */ }
+}
+// Neue erledigte Blätter aufnehmen. Erster Start: nur aktuelles + letztes Lernfeld (Lukas 17.12.2026), ältere zählen als gesehen.
+function kastenAufnehmen(stand, stufe, daten) {
+  const lf = kastenLfStufen(stufe.niveau);
+  const erledigte = [].concat(...lf.map(s => s.items)).filter(i => daten[i] && kastenBlattErledigt(i));
+  const neu = erledigte.filter(b => stand.b.indexOf(b) < 0);
+  if (!neu.length) return;
+  let erlaubt = null;
+  if (!stand.init) {
+    let pos = lf.indexOf(stufe);
+    if (pos < 0) lf.forEach((s, k) => { if (s.items.some(i => erledigte.indexOf(i) >= 0)) pos = k; });
+    erlaubt = new Set([].concat(...[lf[pos], lf[pos - 1]].filter(Boolean).map(s => s.items)));
+    stand.init = kastenTag();
+  }
+  const heute = kastenTag();
+  neu.forEach(b => {
+    stand.b.push(b);
+    if (erlaubt && !erlaubt.has(b)) return;
+    daten[b].forEach(([k]) => { if (!stand.w[k]) stand.w[k] = [1, heute, 0, 0, 0]; });
+  });
+}
+// Auswahl: zuerst Wörter aus Fach 1, die schon einmal falsch waren, dann fällige aus den hinteren Fächern, dann neue aus Fach 1.
+function kastenAuswahl(stand, idx) {
+  const heute = kastenTag(), jetzt = kastenMin();
+  const faellig = Object.keys(stand.w).filter(k => idx[k]).map(k => [k, stand.w[k]])
+    .filter(([, w]) => w[1] <= heute && (!w[4] || jetzt - w[4] >= KASTEN_PAUSE_MIN));
+  const f1 = faellig.filter(([, w]) => w[0] === 1);
+  const prob = f1.filter(([, w]) => w[3] > 0).sort((a, b) => b[1][3] - a[1][3]);
+  const hinten = faellig.filter(([, w]) => w[0] > 1).sort((a, b) => a[1][1] - b[1][1] || b[1][0] - a[1][0]);
+  const karteZuerst = k => (idx[k].karte ? 0 : 1);   // Kernwissen-Karten (O-16) vor neuen Vokabeln
+  const neu = f1.filter(([, w]) => !(w[3] > 0)).sort((a, b) => a[1][1] - b[1][1] || karteZuerst(a[0]) - karteZuerst(b[0]));
+  return prob.concat(hinten, neu).slice(0, KASTEN_MAX).map(x => x[0]);
+}
+// Antwort prüfen. Erster Buchstabe egal, außer das Wort selbst beginnt groß (Nomen ohne Artikel) — Lukas' Regel 25.11.2026.
+function kastenPruefe(eingabe, wort) {
+  const sauber = s => String(s || '').replace(/[\s ]+/g, ' ').trim().replace(/[.!?]+$/, '').trim();
+  const ziel = sauber(String(wort).replace(/\s*\([^)]*\)/g, ''));
+  const e = sauber(eingabe);
+  if (!e) return { art: 'leer' };
+  const passt = (a, b) => a.length === b.length && a.slice(1) === b.slice(1) && (/[A-ZÄÖÜ]/.test(b[0]) ? a[0] === b[0] : a[0].toLowerCase() === b[0]);
+  if (passt(e, ziel)) return { art: 'richtig' };
+  const m = ziel.match(/^(der|die|das) (.+)$/);
+  if (m) {
+    const em = e.match(/^(der|die|das) (.+)$/i);
+    const nomen = em ? em[2] : e;
+    if (nomen === m[2]) return { art: 'artikel', fehlt: !em };
+    if (nomen.toLowerCase() === m[2].toLowerCase()) return { art: 'gross' };
+  } else if (e.toLowerCase() === ziel.toLowerCase()) return { art: 'gross' };
+  if (typeof istWahrscheinlichTippfehler === 'function' && istWahrscheinlichTippfehler(e, ziel)) return { art: 'tipp' };
+  return { art: 'falsch' };
+}
+// Kernwissen-Karte: jede der erlaubten Antworten zählt; das beste Ergebnis gilt (richtig > Artikel > Groß/klein > Tippfehler).
+function kastenPruefeKarte(eingabe, info) {
+  const rang = { richtig: 0, artikel: 1, gross: 2, tipp: 3, falsch: 4, leer: 5 };
+  return [info.wort].concat(info.karte.a || []).map(z => kastenPruefe(eingabe, z)).sort((a, b) => rang[a.art] - rang[b.art])[0];
+}
+function kastenWerten(w, art) {
+  const heute = kastenTag();
+  if (art === 'richtig') { w[0] = Math.min(w[0] + 1, KASTEN_TAGE.length); w[1] = heute + KASTEN_TAGE[w[0] - 1]; w[2]++; }
+  else if (art === 'tipp') { w[1] = heute; }
+  else { w[0] = 1; w[1] = heute; w[3]++; }
+  w[4] = kastenMin();
+}
+
+// Einhaken: vor dem eigentlichen Öffnen. „Meine Woche“ (Freitagssperre) geht vor.
+function kastenAbfangen(id, weiter) {
+  const name = document.getElementById('startName').value.trim();
+  if (!name || kastenLauf || (typeof wocheSperre === 'function' && wocheSperre())) return false;
+  const stufe = kastenFuer(id);
+  if (!stufe || (kastenZuletzt[id] && kastenMin() - kastenZuletzt[id] < KASTEN_PAUSE_MIN)) return false;
+  kastenStart(id, stufe, name, weiter);
+  return true;
+}
+async function kastenStart(id, stufe, name, weiter) {
+  kastenLauf = { id, name, laedt: true, weiter };
+  showView('view-start'); kastenZeichnen();
+  try {
+    const daten = await kastenLadeDaten(), idx = kastenIndex(daten), key = kastenKey(stufe.niveau, name);
+    const stand = await kastenStandLaden(key);
+    kastenAufnehmen(stand, stufe, daten);
+    const liste = kastenAuswahl(stand, idx);
+    if (!liste.length) { kastenLauf = { id, name, key, stand }; kastenLokalSichern(kastenLauf); return kastenFertig(false); }
+    const blaetter = [...new Set(liste.map(k => idx[k].blatt))];
+    const geladen = await Promise.all(blaetter.map(b => ladeBlatt(b).catch(() => null)));
+    const voc = {};
+    blaetter.forEach((b, i) => { const v = (geladen[i] && geladen[i].vokabeln) || {}; liste.forEach(k => { if (idx[k].blatt === b && !idx[k].karte && v[idx[k].wort]) voc[k] = v[idx[k].wort]; }); });
+    liste.forEach(k => { const c = idx[k].karte; if (c) voc[k] = { sp: c.sp || {}, en: c.en }; });   // Kernwissen-Karte (O-16): Übersetzung der Frage
+    const bilder = [...new Set(liste.filter(k => idx[k].bild).map(k => idx[k].blatt.replace(/_blatt\d+$/, '')))];
+    await Promise.all(bilder.map(lf => ladeSkript('data/icons-kasten-' + lf + '.js')));
+    kastenLauf = { id, name, key, stand, idx, voc, liste, i: 0, richtig: 0, antwort: null, weiter };
+    kastenLokalSichern(kastenLauf);
+  } catch (e) {
+    kastenLauf = null; return weiter();   // Kasten darf nie den Weg zum Blatt/Test versperren (z. B. kein Netz und nichts auf dem Gerät)
+  }
+  kastenZeichnen();
+}
+function kastenSprachZeilen(v) {
+  const sp = meineSprachen().filter(k => v.sp && v.sp[k]);
+  const z = sp.map(k => `<div class="kasten-sp" dir="auto" lang="${k}">${escapeHtml(v.sp[k])}<span class="kasten-spname">${escapeHtml(SPRACHEN[k])}${UNGEPRUEFT.indexOf(k) >= 0 ? ' · noch nicht geprüft' : ''}</span></div>`);
+  if (v.en) z.push(`<div class="kasten-en" lang="en">${escapeHtml(v.en)}<span class="kasten-spname">Englisch</span></div>`);
+  if (v.erkl) z.push(`<div class="kasten-erkl">${escapeHtml(v.erkl)}</div>`);
+  return z.join('');
+}
+function kastenZeichnen() {
+  const L = kastenLauf, el = jetztDranBereich();
+  const alles = document.getElementById('allesBereich'); if (alles) alles.classList.add('hidden');
+  if (L.laedt) { el.innerHTML = '<section class="jetzt-karte kasten-karte" aria-label="Vokabelkasten"><h2 class="jetzt-titel">Vokabelkasten</h2><p class="jetzt-text">Deine Wörter werden geladen …</p></section>'; return; }
+  const k = L.liste[L.i], info = L.idx[k], v = L.voc[k] || {}, w = L.stand.w[k], a = L.antwort;
+  const pk = istPruefkonto(L.name);
+  let rueck = '';
+  if (a) {
+    const loes = `<strong>${escapeHtml(info.wort)}</strong>${v.pl ? ' · Plural: ' + escapeHtml(v.pl) : ''}`;
+    const txt = { richtig: 'Richtig! Das Wort kommt ein Fach weiter.', artikel: a.fehlt ? 'Der Artikel fehlt.' : 'Das Wort ist richtig, aber der Artikel ist falsch.',
+      gross: 'Achte auf Groß- und Kleinschreibung.', tipp: 'Fast richtig. Achte auf die Schreibweise. Das Wort kommt beim nächsten Mal wieder.',
+      falsch: 'Leider falsch. Das Wort kommt zurück in Fach 1.', leer: 'Keine Antwort. Das Wort kommt zurück in Fach 1.' }[a.art].replace('Das Wort', info.karte ? 'Die Karte' : 'Das Wort');
+    rueck = `<div class="kasten-rueck ${a.art === 'richtig' ? 'ok' : a.art === 'tipp' ? 'fast' : 'nein'}" role="status"><p>${escapeHtml(txt)}</p>
+      <p>${a.art === 'richtig' ? '' : 'Richtig ist: '}${loes}</p>${v.bsp ? `<p class="kasten-bsp">${escapeHtml(v.bsp)}</p>` : ''}</div>`;
+  }
+  el.innerHTML = `<section class="jetzt-karte kasten-karte" aria-label="Vokabelkasten" id="kastenKarte">
+    <h2 class="jetzt-titel">Vokabelkasten</h2>
+    <div class="jetzt-wo">${info.karte ? 'Karte' : 'Wort'} ${L.i + 1} von ${L.liste.length} · Fach ${w[0]}</div>
+    ${info.karte ? `<p class="kasten-frage">${escapeHtml(info.karte.f)}</p>` : '<p class="jetzt-text">Wie heißt das auf Deutsch? Bei Nomen mit Artikel (der, die, das).</p>'}
+    ${info.bild && iconSrc(info.bild) ? `<img class="kasten-bild" src="${iconSrc(info.bild)}" alt="">` : ''}
+    <div class="kasten-hinweise">${kastenSprachZeilen(v)}</div>
+    <input type="text" id="kastenEingabe" class="kasten-eingabe" lang="de" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+      aria-label="Das Wort auf Deutsch" ${a ? 'disabled' : ''} value="${a ? escapeHtml(a.eingabe) : ''}">
+    ${rueck}
+    <button type="button" class="btn jetzt-los" id="kastenKnopf">${a ? (L.i + 1 < L.liste.length ? 'Weiter' : 'Fertig') : 'Prüfen'}</button>
+    ${pk ? '<button type="button" class="btn small secondary" id="kastenSkip">Überspringen (nur Prüfkonto)</button>' : ''}
+  </section>`;
+  const inp = el.querySelector('#kastenEingabe'), knopf = el.querySelector('#kastenKnopf');
+  const los = () => {
+    if (!kastenLauf || kastenLauf !== L) return;
+    if (!L.antwort) {
+      const erg = info.karte ? kastenPruefeKarte(inp.value, info) : kastenPruefe(inp.value, info.wort);
+      L.antwort = Object.assign({ eingabe: inp.value }, erg);
+      kastenWerten(w, erg.art);
+      if (erg.art === 'richtig') L.richtig++;
+      kastenLokalSichern(L);
+    } else { L.antwort = null; L.i++; if (L.i >= L.liste.length) return kastenFertig(true); }
+    kastenZeichnen();
+  };
+  knopf.addEventListener('click', los);
+  if (!a) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); los(); } }); setTimeout(() => inp.focus(), 0); }
+  else setTimeout(() => knopf.focus(), 0);
+  const skip = el.querySelector('#kastenSkip');
+  if (skip) skip.addEventListener('click', () => { const weiter = L.weiter; kastenZuletzt[L.id] = kastenMin(); kastenLauf = null; weiter(); });
+}
+async function kastenFertig(mitAbfrage) {
+  const L = kastenLauf;
+  kastenZuletzt[L.id] = kastenMin();
+  if (mitAbfrage) { L.stand.h = (L.stand.h || []).concat([[kastenTag(), L.liste.length, L.richtig]]).slice(-40); }
+  kastenLokalSichern(L);
+  const senden = abgabeSichernUndSenden([{ key: L.key, value: JSON.stringify(L.stand) }], null).catch(() => {});
+  if (!mitAbfrage) { kastenLauf = null; await senden; return L.weiter(); }
+  const titel = curriculumItemInfo(L.id).title || '';
+  jetztDranBereich().innerHTML = `<section class="jetzt-karte kasten-karte" aria-label="Vokabelkasten" id="kastenKarte">
+    <h2 class="jetzt-titel">Vokabelkasten geschafft</h2>
+    <p class="jetzt-text">${L.richtig} von ${L.liste.length} Wörtern richtig.${L.richtig < L.liste.length ? ' Die anderen Wörter kommen beim nächsten Mal wieder.' : ''}</p>
+    <button type="button" class="btn jetzt-los" id="kastenWeiter">Weiter: ${escapeHtml(typeof anzeigeTitel === 'function' ? anzeigeTitel(L.id, titel) : titel)}</button>
+  </section>`;
+  const b = document.getElementById('kastenWeiter');
+  b.addEventListener('click', () => { kastenLauf = null; L.weiter(); });
+  setTimeout(() => b.focus(), 0);
+}
+
+const _renderJetztDranOhneKasten = renderJetztDran;
+renderJetztDran = function () { if (kastenLauf && kastenLauf.name === document.getElementById('startName').value.trim()) return kastenZeichnen(); kastenLauf = null; return _renderJetztDranOhneKasten.apply(this, arguments); };
+const _startTestOhneKasten = startTest, _openActivityOhneKasten = openActivity;
+startTest = function (testId) { const self = this, a = arguments; if (kastenAbfangen(testId, () => _startTestOhneKasten.apply(self, a))) return; return _startTestOhneKasten.apply(this, a); };
+openActivity = function (actId) { const self = this, a = arguments; if (kastenAbfangen(actId, () => _openActivityOhneKasten.apply(self, a))) return; return _openActivityOhneKasten.apply(this, a); };

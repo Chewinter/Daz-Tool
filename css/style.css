@@ -1000,6 +1000,30 @@ h2.auftrag-nr { font-family: -apple-system, "Segoe UI", sans-serif !important; f
 .woche-msg-ueb { border-top: 1px dashed rgba(0,0,0,.15); padding-top: 4px; margin-top: 4px !important; }
 .woche-meldung.ok { color: var(--ok, #2E7D32); font-weight: 600; }
 
+/* Vokabelkasten (O-15, 17.12.2026) */
+.kasten-bild { display: block; width: 120px; height: 120px; object-fit: contain; margin: 10px auto; background: #fff; border-radius: 8px; }
+.kasten-hinweise { margin: 10px 0 12px; }
+.kasten-sp { font-size: 22px; line-height: 1.35; margin: 4px 0; }
+.kasten-en { font-size: 17px; margin: 4px 0; }
+.kasten-spname { display: block; font-size: 13px; color: var(--muted, #666); }
+.kasten-erkl { font-size: 16px; font-style: italic; margin: 6px 0; }
+.kasten-eingabe { width: 100%; font-size: 20px; padding: 10px 12px; min-height: 48px; box-sizing: border-box; border: 2px solid var(--line, #ccc); border-radius: 8px; margin-bottom: 10px; }
+.kasten-rueck { border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; }
+.kasten-rueck p { margin: 4px 0; }
+.kasten-rueck.ok { background: #e6f4ea; }
+.kasten-rueck.fast { background: #fff4d6; }
+.kasten-rueck.nein { background: #fde7e7; }
+.kasten-bsp { font-style: italic; }
+.kasten-frage { font-size: 20px; font-weight: 600; line-height: 1.35; margin: 8px 0; }
+
+/* Lesetest B1: Knopf „Text zeigen“ und Textfenster (O-16, 17.12.2026) */
+.lese-knopf { position: fixed; right: 12px; bottom: 12px; z-index: 50; min-height: 48px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.lese-fenster { position: fixed; left: 0; right: 0; bottom: 0; top: 15vh; z-index: 60; background: #fff; border-top: 2px solid var(--line, #ccc);
+  border-radius: 12px 12px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.lese-fenster.hidden { display: none; }
+.lese-fenster-kopf { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line, #ddd); }
+.lese-fenster-text { overflow-y: auto; padding: 12px 16px 24px; font-size: 17px; line-height: 1.5; }
+
   /* ---- Übersicht (Lehrkraft-Startseite) ---- */
   .ub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
   .ub-chip { padding: 6px 12px; border-radius: 999px; background: #EFEBDD; font-size: 14px; }

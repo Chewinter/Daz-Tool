@@ -100,10 +100,11 @@ async function ladeUebersichtsdaten() {
   // die Abgabe-Schlüssel und — samt Wert — alles, was mit status:/testprogress:/manualaccess:/activitydone: beginnt.
   const [subRes, sammel] = await Promise.all([
     window.storage.list('submission:', true),
-    window.storage.listByPrefix(['status:', 'testprogress:', 'manualaccess:', 'activitydone:', 'uebmeldung:', 'wochentext:', 'wochenchat:', 'wochenlk:', 'wochenueb:'], true).catch(() => null),
+    window.storage.listByPrefix(['status:', 'testprogress:', 'manualaccess:', 'activitydone:', 'uebmeldung:', 'wochentext:', 'wochenchat:', 'wochenlk:', 'wochenueb:', 'vokabelkasten:'], true).catch(() => null),
   ]);
   const sammelItems = sammel && Array.isArray(sammel.items) ? sammel.items : null;
   // Wochenberichte + Antworten (15.12.2026, wochenberichte.js)
+  if (typeof kastenItems !== 'undefined') kastenItems = (sammelItems || []).filter(x => String(x.key).indexOf('vokabelkasten:') === 0);   // Vokabelkasten (17.12.2026)
   if (typeof wochenItems !== 'undefined') wochenItems = (sammelItems || []).filter(x => /^woche(ntext|nchat|nlk|nueb):/.test(String(x.key)));
   uebMeldungen = (sammelItems || []).filter(x => String(x.key).indexOf('uebmeldung:') === 0)
     .map(x => { try { return Object.assign({ key: x.key }, JSON.parse(x.value)); } catch (e) { return null; } }).filter(x => x && !x.geprueft);
@@ -305,6 +306,7 @@ function rendereUebersicht() {
   h += '</div>';
 
   if (typeof wochenberichteHtml === 'function') h += wochenberichteHtml();
+  if (typeof vokabelkastenHtml === 'function') h += vokabelkastenHtml();
 
   h += `<h2 class="ub-h">Liegt beim Schüler</h2>`;
   h += `<h3 class="ub-h3">Korrektur auf dem Blatt (${A.zettel.length})</h3>`;
