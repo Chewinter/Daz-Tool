@@ -4472,7 +4472,7 @@ async function kastenStart(id, stufe, name, weiter) {
     const stand = await kastenStandLaden(key);
     kastenAufnehmen(stand, stufe, daten);
     const liste = kastenAuswahl(stand, idx);
-    if (!liste.length) { kastenLauf = { id, name, key, stand }; kastenLokalSichern(kastenLauf); return kastenFertig(false); }
+    if (!liste.length) { kastenLauf = { id, name, key, stand, weiter }; kastenLokalSichern(kastenLauf); return kastenFertig(false); }
     const blaetter = [...new Set(liste.map(k => idx[k].blatt))];
     const geladen = await Promise.all(blaetter.map(b => ladeBlatt(b).catch(() => null)));
     const voc = {};
