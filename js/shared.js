@@ -660,13 +660,19 @@ function t3VerbPasst(person, v) {
 const T3_NEBENSATZ = /\b(weil|obwohl|dass|wenn|ob|damit|als|nachdem|bevor|während|waehrend|da|falls)\s*$/i;
 const T3_FINIT_NS = ['bin', 'bist', 'ist', 'sind', 'seid', 'habe', 'hast', 'hat', 'haben', 'habt', 'kann', 'kannst', 'konnen', 'konnt', 'muss', 'musst', 'mussen',
   'musst', 'will', 'willst', 'wollen', 'wollt', 'darf', 'darfst', 'durfen', 'soll', 'sollst', 'sollen', 'mochte', 'mochtest', 'mochten', 'mag', 'magst', 'war', 'warst', 'waren', 'wird', 'wirst', 'werden'];
+// Teil einer Klammer, der nur Grammatik angibt: Zeitform, Fall, Zahl, Imperativ … oder „sie/Einzahl“, „sie/Plural“
+const T3_GRAMMATIK_HINWEIS = /^((ich|du|er|sie|es|wir|ihr|man)\s*\/\s*)?(Perfekt|Präsens|Präteritum|Futur( I{1,2})?|Plural|Singular|Einzahl|Mehrzahl|Imperativ|Frage|Nebensatz|Nominativ|Akkusativ|Dativ|Genitiv)$/i;
 function t3Pflicht(item) {
   if (T3_NEBENSATZ.test(String(item.pronomen || ''))) return { art: 'nebensatz', woerter: [] };
   const word = String(item.word || '');
   let klammer = (word.match(/\(([^)]*)\)/) || [])[1];
   // „einkaufen (Perfekt)“: Klammer mit Grammatik-Hinweis ist keine Pflicht-Angabe für den Satz (Merkliste 14.11.2026)
-  if (klammer && /^(Perfekt|Präsens|Präteritum|Futur( I)?|Plural|Einzahl|Mehrzahl|Imperativ|Frage|Nebensatz)$/i.test(klammer.trim())) {
-    return t3Pflicht(Object.assign({}, item, { word: word.replace(/\s*\([^)]*\)/, '').trim() }));
+  // 17.12.2026: auch kombinierte Hinweise wie „sich (Akkusativ, sie/Einzahl)“, „lernen (Präteritum, ich)“, „zustimmen (Perfekt, die Koalition)“.
+  // Sobald ein Teil der Klammer ein Grammatik-Hinweis ist, ist die ganze Klammer Hinweis (das Subjekt steht schon im Satzanfang).
+  if (klammer && klammer.split(',').some(t => T3_GRAMMATIK_HINWEIS.test(t.trim()))) {
+    const zeit = (klammer.match(/Perfekt|Präsens|Präteritum|Futur/i) || [])[0];
+    const pf = t3Pflicht(Object.assign({}, item, { word: word.replace(/\s*\([^)]*\)/, '').trim() }));
+    return zeit ? Object.assign(pf, { zeit: zeit.toLowerCase() }) : pf;
   }
   if (klammer) return { art: 'angabe', woerter: T3_WORT(klammer).split(' ').filter(x => x && !T3_FUELL.test(x) && !T3_ARTIKEL.test(x)) };
   if (/[?.!]/.test(word) || word.split(' ').length > 3) return { art: 'frei', woerter: [] };   // freie Frage ohne Angabe
@@ -679,7 +685,7 @@ function t3Pflicht(item) {
 const T3_UNREGEL = { sein: ['bin', 'bist', 'ist', 'sind', 'seid', 'war'], haben: ['hab', 'hat', 'hast', 'hatt'], werden: ['wird', 'wirst', 'wurd', 'werd'],
   wissen: ['weiss', 'wuss'], essen: ['iss', 'ass', 'ess'], nehmen: ['nimm', 'nahm', 'nehm'], geben: ['gib', 'gab', 'geb'], sehen: ['sieh', 'sah', 'seh'],
   lesen: ['lies', 'las', 'les'], sprechen: ['sprich', 'sprach', 'sprech'], treffen: ['triff', 'traf', 'treff'], helfen: ['hilf', 'half', 'helf'],
-  fahren: ['fahr', 'fuhr'], schlafen: ['schlaf', 'schlief'], laufen: ['lauf', 'lief'], tragen: ['trag', 'trug'], gehen: ['geh', 'ging'], kommen: ['komm', 'kam'],
+  fahren: ['fahr', 'fuhr'], fallen: ['fall', 'fiel'], fliehen: ['flieh', 'floh'], schlafen: ['schlaf', 'schlief'], laufen: ['lauf', 'lief'], tragen: ['trag', 'trug'], gehen: ['geh', 'ging'], kommen: ['komm', 'kam'],
   schreiben: ['schreib', 'schrieb'], trinken: ['trink', 'trank'], finden: ['find', 'fand'], stehen: ['steh', 'stand'], sitzen: ['sitz', 'sass'],
   liegen: ['lieg', 'lag'], tun: ['tu', 'tat'], mogen: ['mag', 'mog', 'moch'], konnen: ['kann', 'konn'], mussen: ['muss'], durfen: ['darf', 'durf'], wollen: ['will', 'woll'] };
 // Trennbare Verben (Merkliste 14.11.2026, Punkt 13): „aufschütteln“ steht im Satz getrennt („Ich schüttle das Bett auf.“) oder mit ge-
@@ -809,6 +815,9 @@ function pruefeTeil3(item, satz) {
     return { korrekt: null, grund: 'Verb „' + item.word + '“ nicht sicher erkannt (trennbar/unregelmäßig?)' };
   }
   if (pf.art === 'frei') return { korrekt: null, grund: 'freie Antwort' };
+  // Präteritum/Perfekt/Futur: die Präsens-Prüfung unten passt nicht. Steht das Verb schon im Satzanfang („Die Koalition hat“), reicht das Wort;
+  // sonst prüft die Lehrkraft die Verbform (17.12.2026).
+  if (pf.zeit && pf.zeit !== 'präsens') return t3Person(anfang) === 'mitverb' ? { korrekt: true, grund: 'automatisch geprüft' } : { korrekt: null, grund: pf.zeit[0].toUpperCase() + pf.zeit.slice(1) + ': Verbform bitte prüfen' };
   // Verb an Position 2 passt zum Subjekt? (nur wenn der Satzanfang ein eindeutiges Subjekt ist und noch kein Verb enthält)
   const person = /\((Plural|Mehrzahl)\)/i.test(anfangRoh) && /^sie$/i.test(anfang) ? 'wir' : /\(Einzahl\)/i.test(anfangRoh) && /^sie$/i.test(anfang) ? 'er' : t3Person(anfang);
   if (person === 'mitverb') return { korrekt: true, grund: 'automatisch geprüft' };
