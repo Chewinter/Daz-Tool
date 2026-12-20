@@ -338,7 +338,8 @@ function titelMitSchritt(id, title) { const l = schrittLabel(id); return l ? l +
 
 // ---------------- BEZEICHNUNGEN (einheitlich im ganzen Tool) ----------------
 // Test zu Schritt N · Spiel · Lernfeld-Test · Grammatik-Block (mit Aufgabe N) · Einstufungstest A1
-function typBezeichnung(kind) {
+function typBezeichnung(kind, id) {
+  if (id && /_lesen\d+$/.test(id)) return 'Lesetest';   // B1-Lesetests laufen technisch als Abschlusstest (O-19, 20.12.2026)
   return kind === 'test-final' ? 'Lernfeld-Test' : kind === 'eingangstest' ? 'Einstufungstest' : kind === 'grammatik' ? 'Grammatik-Block' : kind === 'activity' ? 'Spiel' : kind === 'schreiben' ? 'Schreibaufgabe' : kind === 'lesen' ? 'Leseaufgabe' : kind === 'blatt' ? 'Arbeitsblatt' : 'Test';
 }
 function anzeigeTitel(id, title) {

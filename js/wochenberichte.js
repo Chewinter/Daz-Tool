@@ -56,6 +56,7 @@ function wochenberichteHtml() {
   const d = wochenDaten(), daten = Object.keys(d).sort().reverse();
   let h = `<h2 class="ub-h" id="wbStart">Wochenberichte</h2><p class="ub-legende">Die Freitagstexte der Kinder. Du antwortest auf Deutsch; das Kind sieht deine Antwort
     zusätzlich in seiner Sprache (Google-Übersetzer, kann holpern). Antworten der Kinder kommen mit deutscher Übersetzung.</p>`;
+  h += wbFreiHtml();
   if (!daten.length) return h + '<p class="ub-leer">Noch keine Wochenberichte.</p>';
   const neu = wochenNeuAnzahl();
   if (neu) h += `<p class="wb-neu-hinweis"><strong>${neu}</strong> neue Antwort${neu === 1 ? '' : 'en'} von Kindern</p>`;
@@ -136,6 +137,45 @@ async function wbUebersetzen(e) {
   const ziel = box && box.querySelector('.wb-ueb-text');
   if (ziel && neu) { const tmp = document.createElement('div'); tmp.innerHTML = wbUebHtml(neu); ziel.replaceWith(tmp.firstElementChild); }
 }
+
+// ---- Befreiung vom Freitagsbericht (Lukas 18.12.2026) ----
+// wochefrei:immer:<kind> = { frei: true|false, am }. Befreite Kinder werden freitags in der Stunde nicht gesperrt;
+// den Bericht können sie trotzdem freiwillig über „Mein Wochenbericht“ schreiben. Aufheben = frei: false.
+function wbBefreite() {
+  const s = new Set();
+  wochenItems.forEach(({ key, value }) => {
+    const t = String(key).split(':'); if (t.length < 3 || t[0] !== 'wochefrei' || t[1] !== 'immer') return;
+    try { if (JSON.parse(value).frei === true) s.add(t[2]); } catch (e) { /* egal */ }
+  });
+  return s;
+}
+function wbFreiHtml(meldung) {
+  const frei = wbBefreite(), alle = (typeof STUDENTS !== 'undefined' ? STUDENTS : []).filter(n => !(typeof istPruefkonto === 'function' && istPruefkonto(n)));
+  const name = sl => alle.find(n => slug(n) === sl) || sl;
+  const liste = [...frei].sort((a, b) => name(a).localeCompare(name(b), 'de'));
+  const wahl = alle.filter(n => !frei.has(slug(n))).sort((a, b) => a.localeCompare(b, 'de'));
+  return `<div class="wb-frei"><div class="wb-lab">Vom Freitagsbericht befreit</div>
+    <p class="ub-legende">Befreite Kinder werden freitags in deiner Stunde nicht gesperrt. Den Bericht können sie freiwillig schreiben.</p>
+    <div class="wb-frei-liste">${liste.length ? liste.map(sl => `<span class="wb-frei-kind">${escapeHtml(name(sl))} <button type="button" class="btn small secondary wb-frei-weg" data-slug="${escapeHtml(sl)}">Aufheben</button></span>`).join(' ') : '<span class="wb-klein">niemand</span>'}</div>
+    <div class="wb-frei-neu"><select class="wb-frei-wahl" aria-label="Kind befreien"><option value="">Kind wählen …</option>${wahl.map(n => `<option value="${escapeHtml(slug(n))}">${escapeHtml(n)}</option>`).join('')}</select>
+      <button type="button" class="btn small wb-frei-setzen">Befreien</button> <span class="wb-frei-meldung" role="status">${escapeHtml(meldung || '')}</span></div></div>`;
+}
+async function wbFreiSetzen(sl, frei) {
+  const alt = document.querySelector('.wb-frei'), key = 'wochefrei:immer:' + sl, wert = { frei, am: new Date().toISOString() };
+  alt.querySelectorAll('button, select').forEach(x => { x.disabled = true; });
+  let meldung = '';
+  try { await window.storage.set(key, JSON.stringify(wert), true); wbItemSetzen(key, wert); meldung = frei ? 'Befreit.' : 'Befreiung aufgehoben.'; }
+  catch (x) { meldung = 'Hat nicht geklappt. Bitte nochmal versuchen.'; }
+  const box = document.querySelector('.wb-frei'); if (!box) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = wbFreiHtml(meldung); box.replaceWith(tmp.firstElementChild);
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('.wb-frei-setzen, .wb-frei-weg'); if (!t) return;
+  if (t.classList.contains('wb-frei-weg')) { wbFreiSetzen(t.getAttribute('data-slug'), false); return; }
+  const w = t.parentNode.querySelector('.wb-frei-wahl');
+  if (!w.value) { t.parentNode.querySelector('.wb-frei-meldung').textContent = 'Bitte erst ein Kind wählen.'; return; }
+  wbFreiSetzen(w.value, true);
+});
 
 // Angefangene Antwort bleibt beim Neuzeichnen (Übersicht lädt im Hintergrund nach) erhalten
 const wbEntwuerfe = {};
