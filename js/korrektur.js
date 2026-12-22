@@ -16,6 +16,7 @@ const KK_VZ = /^(.+?) — ((?:ich|du|er\/sie\/es|wir|ihr|sie\/Sie|er|sie|es|Prä
 function kkVerbGruppe(frage) { const m = KK_VZ.exec(String(frage || '')); return m ? m[1] : null; }
 function kkVerbRest(frage) { const m = KK_VZ.exec(String(frage || '')); return m ? m[2].replace(/\s*___\s*$/, '').replace(/:\s*$/, '') : String(frage || ''); }
 function korrekturLernfeld(testId) {
+  if (grammatikStufe(testId)) return grammatikStufe(testId);   // Bausteine und alte Blöcke (22.12.2026)
   const lf = (typeof CURRICULUM !== 'undefined' ? CURRICULUM : []).find(s => s.items.indexOf(testId) >= 0);
   return lf && KORREKTUR_LERNFELDER.indexOf(lf.id) >= 0 ? lf.id : null;
 }

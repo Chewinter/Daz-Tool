@@ -160,6 +160,8 @@ async function refreshProgress() {
   }));
 
   if (myRequestId !== progressRequestId) return;
+  // Weg dieses Kindes: neue Grammatik-Bausteine oder angefangene alte Blöcke (lernpfadFuer in shared.js, O-18, 22.12.2026)
+  setzeLernpfad(id => !istPruefkonto(name) && (doneTests.has(id) || doneActs.has(id) || pausierteTests.has(id) || !!statusInfo[id]));
 
   // Freischaltung berechnen: Lernfelder sind SEQUENZIELL. Nur im aktuell aktiven Lernfeld
   // (erstes noch nicht komplett abgeschlossenes) wird der nächste Schritt freigeschaltet.
@@ -3051,7 +3053,7 @@ const BASIS_BILDER = ['data/icons-a1.js', 'data/icons-a2.js', 'data/icons-lesesp
 let basisBilderVersprechen = null, basisBilderFertig = false;
 const gruppenBilderGeladen = {};
 function basisBilder(id) {
-  const st = id && typeof BILD_GRUPPEN !== 'undefined' ? CURRICULUM.find(s => s.items.indexOf(id) >= 0) : null;
+  const st = id && typeof BILD_GRUPPEN !== 'undefined' ? (grammatikStufe(id) ? { id: grammatikStufe(id) } : CURRICULUM.find(s => s.items.indexOf(id) >= 0)) : null;   // Grammatik-Bausteine: Bilder des Grammatik-Trainings
   if (st && Object.prototype.hasOwnProperty.call(BILD_GRUPPEN, st.id)) {
     if (!BILD_GRUPPEN[st.id]) return Promise.resolve();   // dieses Lernfeld hat keine Bilder
     return gruppenBilderGeladen[st.id] || (gruppenBilderGeladen[st.id] = ladeSkript('data/icons-gruppe-' + st.id + '.js'));
@@ -4391,7 +4393,7 @@ async function kastenFoerderWochen(name) {
 function kastenIndex(daten) {
   if (kastenIdx) return kastenIdx;
   kastenIdx = {};
-  Object.keys(daten).forEach(b => daten[b].forEach(([k, wort, bild, karte]) => { if (!kastenIdx[k]) kastenIdx[k] = { blatt: b, wort, bild, karte: karte || null }; }));
+  Object.keys(daten).forEach(b => daten[b].forEach(([k, wort, bild, karte, zusatz]) => { if (!kastenIdx[k]) kastenIdx[k] = { blatt: b, wort, bild, karte: karte || null, zusatz: zusatz || null }; }));
   return kastenIdx;
 }
 function kastenStufe(id) { return CURRICULUM.find(s => s.items.indexOf(id) >= 0) || null; }
@@ -4425,6 +4427,13 @@ function kastenLokalSichern(L) {
 function kastenAufnehmen(stand, stufe, daten) {
   const lf = kastenLfStufen(stufe.niveau);
   const erledigte = [].concat(...lf.map(s => s.items)).filter(i => daten[i] && kastenBlattErledigt(i));
+  // Zusatzwörter (22.12.2026) kamen später dazu: bei schon aufgenommenen Blättern nachreichen, aber nur, wenn deren Wörter wirklich
+  // im Kasten sind (ältere Lernfelder gelten als gesehen und bleiben draußen).
+  stand.b.forEach(b => {
+    const liste = daten[b] || [];
+    if (!liste.some(([k, , , , z]) => !z && stand.w[k])) return;
+    liste.forEach(([k, , , , z]) => { if (z && !stand.w[k]) stand.w[k] = [1, kastenTag(), 0, 0, 0]; });
+  });
   const neu = erledigte.filter(b => stand.b.indexOf(b) < 0);
   if (!neu.length) return;
   let erlaubt = null;
@@ -4526,11 +4535,12 @@ async function kastenStart(id, stufe, name, weiter) {
     }
     const liste = woerter.concat(gram, neuG);
     if (!liste.length) { kastenLauf = { id, name, key, stand, weiter }; kastenLokalSichern(kastenLauf); return kastenFertig(false); }
-    const blaetter = [...new Set(woerter.map(k => idx[k].blatt))];
+    const blaetter = [...new Set(woerter.filter(k => !idx[k].karte && !idx[k].zusatz).map(k => idx[k].blatt))];
     const geladen = await Promise.all(blaetter.map(b => ladeBlatt(b).catch(() => null)));
     const voc = {};
     blaetter.forEach((b, i) => { const v = (geladen[i] && geladen[i].vokabeln) || {}; woerter.forEach(k => { if (idx[k].blatt === b && !idx[k].karte && v[idx[k].wort]) voc[k] = v[idx[k].wort]; }); });
     woerter.forEach(k => { const c = idx[k].karte; if (c) voc[k] = { sp: c.sp || {}, en: c.en }; });   // Kernwissen-Karte (O-16): Übersetzung der Frage
+    woerter.forEach(k => { if (idx[k].zusatz) voc[k] = idx[k].zusatz; });   // Zusatzwort: bringt seine Übersetzung selbst mit
     const bilder = [...new Set(woerter.filter(k => idx[k].bild).map(k => idx[k].blatt.replace(/_blatt\d+$/, '')))];
     await Promise.all(bilder.map(lf => ladeSkript('data/icons-kasten-' + lf + '.js')));
     const neuW = {}; neuG.forEach(k => { neuW[k] = [1, kastenTag(), 0, 0, 0]; });   // erst nach einer falschen Antwort wirklich im Kasten

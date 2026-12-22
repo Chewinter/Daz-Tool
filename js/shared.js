@@ -340,7 +340,7 @@ function titelMitSchritt(id, title) { const l = schrittLabel(id); return l ? l +
 // Test zu Schritt N · Spiel · Lernfeld-Test · Grammatik-Block (mit Aufgabe N) · Einstufungstest A1
 function typBezeichnung(kind, id) {
   if (id && /_lesen\d+$/.test(id)) return 'Lesetest';   // B1-Lesetests laufen technisch als Abschlusstest (O-19, 20.12.2026)
-  return kind === 'test-final' ? 'Lernfeld-Test' : kind === 'eingangstest' ? 'Einstufungstest' : kind === 'grammatik' ? 'Grammatik-Block' : kind === 'activity' ? 'Spiel' : kind === 'schreiben' ? 'Schreibaufgabe' : kind === 'lesen' ? 'Leseaufgabe' : kind === 'blatt' ? 'Arbeitsblatt' : 'Test';
+  return kind === 'test-final' ? 'Lernfeld-Test' : kind === 'eingangstest' ? 'Einstufungstest' : kind === 'grammatik' ? (istBaustein(id) ? 'Grammatik-Baustein' : 'Grammatik-Block') : kind === 'activity' ? 'Spiel' : kind === 'schreiben' ? 'Schreibaufgabe' : kind === 'lesen' ? 'Leseaufgabe' : kind === 'blatt' ? 'Arbeitsblatt' : 'Test';
 }
 function anzeigeTitel(id, title) {
   const info = curriculumItemInfo(id);
@@ -872,3 +872,44 @@ function pruefeRegel(item, wert) {
   return null;
 }
 
+
+// ---------------- LERNPFAD JE KIND (O-18, 22.12.2026) ----------------
+// CURRICULUM enthält den neuen Weg mit Grammatik-Bausteinen (…_gb_…) in den Lernfeldern. Je Niveau gilt:
+//   1. Wer dort schon einen alten Grammatik-Block begonnen hat, behält die alten Blöcke und sieht keine Bausteine.
+//   2. Bausteine, an denen das Kind schon vorbei ist, kommen gesammelt in das Grammatik-Training am Ende des Niveaus.
+//   3. Bausteine, deren Übungen alle schon in abgegebenen alten Blöcken vorkamen, fallen weg.
+// hat(id) = das Kind hat diesen Eintrag begonnen oder abgegeben. Ergebnis: Stufen wie CURRICULUM (gleiche Reihenfolge und IDs).
+function istBaustein(id) { return /^(a1|a2|b1)_gb_/.test(id || ''); }
+function alteBloecke(niveau) {
+  const re = new RegExp('^' + niveau.toLowerCase() + '_grammatik_block(\\d+)$');
+  return Object.keys(ACTIVITIES).filter(id => re.test(id)).sort((a, b) => Number(re.exec(a)[1]) - Number(re.exec(b)[1]));
+}
+// Lernfeld-Kennung für Karten und Bilder: Grammatik liegt immer bei <niveau>_grammatik, egal wo der Baustein im Lernpfad steht
+function grammatikStufe(id) { const m = /^(a1|a2|b1)_(gb_|grammatik_block)/.exec(id || ''); return m ? m[1] + '_grammatik' : null; }
+function stufenIndexVon(id) {
+  const i = CURRICULUM.findIndex(s => s.items.indexOf(id) >= 0);
+  return i < 0 && grammatikStufe(id) ? stageIndexById(grammatikStufe(id)) : i;
+}
+let lernpfadBasis = null;   // der unveränderte Lernpfad (die Schüler-Seite passt CURRICULUM an das Kind an)
+function basisLernpfad() { return lernpfadBasis || (lernpfadBasis = CURRICULUM.map(s => Object.assign({}, s, { items: s.items.slice() }))); }
+function lernpfadFuer(hat) {
+  const basis = basisLernpfad(), alt = {}, nachholen = {};
+  NIVEAUS.forEach(n => { alt[n] = alteBloecke(n).some(hat); nachholen[n] = []; });
+  const beruehrt = basis.map(s => s.items.some(hat) || (/_grammatik$/.test(s.id) && alt[s.niveau]));
+  const schonGemacht = id => GRAMMATIK_BAUSTEINE[id].teile.every(t => typeof t !== 'string' && (t[2] || hat(t[0])));   // t[2] = nur Wiederholung
+  const out = basis.map((s, si) => Object.assign({}, s, { items: s.items.filter((id, i) => {
+    if (!istBaustein(id) || /_grammatik$/.test(s.id)) return true;
+    if (alt[s.niveau]) return false;
+    if (hat(id)) return true;
+    if (schonGemacht(id)) return false;
+    if (s.items.slice(i + 1).some(hat) || beruehrt.slice(si + 1).some(Boolean)) { nachholen[s.niveau].push(id); return false; }
+    return true;
+  }) }));
+  out.forEach(s => {
+    if (!/_grammatik$/.test(s.id)) return;
+    s.items = alt[s.niveau] ? alteBloecke(s.niveau) : nachholen[s.niveau].concat(s.items.filter(id => hat(id) || !schonGemacht(id)));
+  });
+  return out;
+}
+// Schüler-Seite: CURRICULUM auf den Weg dieses Kindes stellen (Prüfkonto: immer der ganze neue Weg)
+function setzeLernpfad(hat) { lernpfadFuer(hat).forEach((s, i) => { CURRICULUM[i].items = s.items; }); }

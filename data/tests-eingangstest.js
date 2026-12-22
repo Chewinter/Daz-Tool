@@ -408,22 +408,22 @@ registerTests({
    },
    {
     "id": "bereich5",
-    "name": "Schule, Farben & Adjektive",
+    "name": "Schule, Farben & Artikel",
     "pool": [
      {
       "type": "text",
-      "prompt": "Der Tisch ist grün. Das ist ein grün___ Tisch.",
-      "answer": "er"
+      "prompt": "Das ist ___ Tisch. (der Tisch)",
+      "answer": "ein"
      },
      {
       "type": "text",
-      "prompt": "Die Tafel ist rot. Das ist eine rot___ Tafel.",
-      "answer": "e"
+      "prompt": "Das ist ___ Tafel. (die Tafel)",
+      "answer": "eine"
      },
      {
       "type": "text",
-      "prompt": "Das Heft ist blau. Das ist ein blau___ Heft.",
-      "answer": "es"
+      "prompt": "Das ist ___ Heft. (das Heft)",
+      "answer": "ein"
      },
      {
       "type": "text",

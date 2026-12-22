@@ -22,7 +22,7 @@ function kurzName(name) {
   const w = name.replace(/\./g, '').split(/\s+/).filter(Boolean);
   return w.length > 1 ? `${w[0]} ${w[w.length - 1][0]}.` : w[0];
 }
-function stufeFuerTest(id) { const i = CURRICULUM.findIndex(s => s.items.indexOf(id) >= 0); return i; }
+function stufeFuerTest(id) { return stufenIndexVon(id); }   // auch alte Grammatik-Blöcke (22.12.2026)
 function testAnzeige(id) {
   const i = stufeFuerTest(id); const info = curriculumItemInfo(id);
   const lf = i >= 0 ? CURRICULUM[i] : null;
@@ -70,6 +70,7 @@ async function setzeHeftGesehen(testId, slugName, ts) {
 // Reihenfolge nach Lernpfad, das Weiteste oben (B1.5 vor A1.1, Schritt 3 vor Schritt 1), nicht nach Datum (Lukas 03.11.)
 function lernpfadRang(id) {
   for (let i = 0; i < CURRICULUM.length; i++) { const j = CURRICULUM[i].items.indexOf(id); if (j >= 0) return i * 1000 + j; }
+  if (stufenIndexVon(id) >= 0) return stufenIndexVon(id) * 1000 + 500 + Number((/block(\d+)$/.exec(id) || [0, 0])[1]);   // alter Grammatik-Block
   return 1e9;
 }
 function nachLernpfad(a, b) { return lernpfadRang(b.testId) - lernpfadRang(a.testId) || String(a.name).localeCompare(String(b.name), 'de') || Number(a.ts) - Number(b.ts); }
@@ -157,18 +158,19 @@ async function ladeUebersichtsdaten() {
 
 // Aktuelle Station eines Schülers — gleiche Regel wie auf der Schüler-Seite (sequenziell, Bestandsschutz, manuelle Freischaltung)
 function berechnePosition(s) {
+  const pfad = lernpfadFuer(id => s.done.has(id) || s.doneActs.has(id) || !!s.status[id] || Object.prototype.hasOwnProperty.call(s.pausiert, id));   // Weg dieses Kindes (22.12.2026)
   const istAct = id => curriculumItemInfo(id).kind === 'activity';
   const erledigt = id => istArbeitsblatt(id) ? s.blatt[id] === 'erledigt' : istAct(id) ? s.doneActs.has(id) : (s.done.has(id) && ablaufStatus(s.status[id], id) === 'endgueltig');
-  const hat = CURRICULUM.map(lf => lf.items.some(id => istArbeitsblatt(id) ? s.blatt[id] !== 'offen' : istAct(id) ? s.doneActs.has(id) : s.done.has(id)));
+  const hat = pfad.map(lf => lf.items.some(id => istArbeitsblatt(id) ? s.blatt[id] !== 'offen' : istAct(id) ? s.doneActs.has(id) : s.done.has(id)));
   const spaeter = hat.map((_, i) => hat.slice(i + 1).some(Boolean));
-  let pos = CURRICULUM.length - 1;
-  for (let i = 0; i < CURRICULUM.length; i++) {
-    const fertig = CURRICULUM[i].items.every(erledigt);
+  let pos = pfad.length - 1;
+  for (let i = 0; i < pfad.length; i++) {
+    const fertig = pfad[i].items.every(erledigt);
     if (!fertig && !spaeter[i]) { pos = i; break; }
   }
   const begonnen = hat.some(Boolean) || s.manualIdx >= 0;
   if (s.manualIdx > pos) pos = s.manualIdx;
-  const lf = CURRICULUM[pos];
+  const lf = pfad[pos];
   return { index: begonnen ? pos : -1, begonnen, fertig: lf.items.filter(erledigt).length, gesamt: lf.items.length };
 }
 
@@ -235,15 +237,17 @@ function spaltenLabel(id) {
   return kind === 'activity' ? (nr ? 'Sp' + nr : 'Sp') : (nr ? 'S' + nr : '•');
 }
 function rendereMatrixHtml(schueler) {
+  // Alte Grammatik-Blöcke nur als Spalten zeigen, wenn ein Kind sie begonnen hat
+  const stufen = basisLernpfad().map(st => /_grammatik$/.test(st.id) ? Object.assign({}, st, { items: st.items.concat(alteBloecke(st.niveau).filter(id => schueler.some(s => zellStatus(s, id).cls !== 'leer'))) }) : st);
   let kopf1 = '<tr><th class="mx-name"></th>', kopf2 = '<tr><th class="mx-name">Schüler</th>';
-  CURRICULUM.forEach(st => {
+  stufen.forEach(st => {
     kopf1 += `<th colspan="${st.items.length}" class="mx-stufe niveau-${st.niveau}">${escapeHtml(st.name)}</th>`;
     st.items.forEach(id => { kopf2 += `<th class="mx-spalte" title="${escapeHtml(anzeigeTitel(id, curriculumItemInfo(id).title))}">${escapeHtml(spaltenLabel(id))}</th>`; });
   });
   let zeilen = '';
   schueler.forEach(s => {
     zeilen += `<tr><th class="mx-name"><button type="button" class="mx-namebtn" data-slug="${s.slug}">${escapeHtml(s.name)}</button></th>`;
-    CURRICULUM.forEach(st => st.items.forEach(id => {
+    stufen.forEach(st => st.items.forEach(id => {
       const z = zellStatus(s, id);
       zeilen += `<td class="mx-zelle ${z.cls}" data-slug="${s.slug}" data-test="${id}" title="${escapeHtml(s.name + ' — ' + anzeigeTitel(id, curriculumItemInfo(id).title) + ': ' + z.t)}"></td>`;
     }));
@@ -251,7 +255,7 @@ function rendereMatrixHtml(schueler) {
   });
   return `<h2 class="ub-h">Schritt für Schritt</h2>
     <div class="mx-legende"><span class="mx-zelle leer"></span> nicht begonnen <span class="mx-zelle angefangen"></span> angefangen <span class="mx-zelle wartet"></span> wartet auf dich <span class="mx-zelle zettel"></span> Korrektur auf dem Blatt <span class="mx-zelle wdh"></span> Wiederholung frei <span class="mx-zelle fertig"></span> erledigt / gespielt
-      · S = Test zu Schritt · Sp = Spiel · AB = Arbeitsblatt (Heft) · G = Grammatik-Block · LT = Lernfeld-Test · SA = Schreibaufgabe · LA = Leseaufgabe · E = Einstufungstest</div>
+      · S = Test zu Schritt · Sp = Spiel · AB = Arbeitsblatt (Heft) · G = Grammatik-Baustein (mit Zahl: alter Grammatik-Block) · LT = Lernfeld-Test · SA = Schreibaufgabe · LA = Leseaufgabe · E = Einstufungstest</div>
     <div class="mx-wrap"><table class="mx"><thead>${kopf1}</tr>${kopf2}</tr></thead><tbody>${zeilen}</tbody></table></div>`;
 }
 
