@@ -1026,6 +1026,99 @@ h2.auftrag-nr { font-family: -apple-system, "Segoe UI", sans-serif !important; f
 .lese-fenster-kopf { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line, #ddd); }
 .lese-fenster-text { overflow-y: auto; padding: 12px 16px 24px; font-size: 17px; line-height: 1.5; }
 
+/* DSD-Training (22.12.2026, student_dsd.js, src-js/dsd.js) */
+.dsd-karte { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 14px 0 10px; }
+.dsd-satz { border-top: 1px solid var(--line); }
+.dsd-satz > summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; box-sizing: border-box; }
+.dsd-zahl { font-weight: 400; color: var(--ink-soft); font-size: 14px; margin-left: 6px; }
+.dsd-h { font-size: 15px; margin: 12px 0 2px; color: var(--teal-dark); }
+.dsd-liste { list-style: none; margin: 0; padding: 0; }
+.dsd-teil { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dsd-teil:last-child { border-bottom: 0; }
+.dsd-teil-text { flex: 1 1 200px; } .dsd-teil-text strong { font-weight: 600; }
+.dsd-stand { display: block; font-size: 14px; color: var(--ink-soft); }
+.dsd-test h2.auftrag-nr { display: none; }   /* die Aufgaben haben eigene Nummern wie im Heft */
+.dsd-test .auftrag-titel { display: block; }
+.dsd-loesung .ansehen-hinweis, .dsd-loesung .progress-bar, .dsd-loesung .sprungleiste { display: none !important; }
+.dsd-ton { position: sticky; top: 58px; z-index: 10; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 18px; }
+.dsd-loesung .dsd-ton { top: 0; }
+.dsd-ton-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; } .dsd-ton-knoepfe .btn { padding: 8px 10px; font-size: 14px; min-height: 44px; }
+.dsd-test .gen-frage { font-weight: 400; flex: 1 1 calc(100% - 44px); }
+.dsd-ton-spur { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+.dsd-ton-regler { flex: 1; min-width: 0; height: 32px; accent-color: var(--teal); }
+.dsd-ton-zeit { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+.dsd-ton-meldung { margin: 4px 0 0; font-size: 14px; color: var(--warn); } .dsd-ton-meldung:empty { display: none; }
+.gen-bilder .mc-opt { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 4px; padding: 6px; }
+.gen-bilder .mc-opt img { width: 100%; height: auto; background: #fff; }
+.dsd-meldung { background: var(--warn-bg); border-radius: 8px; padding: 10px 14px; }
+.dsd-ergebnis { background: var(--good-bg); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 16px; }
+.dsd-ergebnis strong { display: block; font-size: 20px; }
+.dsd-loesung-zeile { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; }
+.dsd-richtig .dsd-loesung-zeile { color: var(--good); font-weight: 600; } .dsd-falsch .dsd-loesung-zeile { color: var(--bad); }
+.dsd-hoertext { border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px; margin: 0 0 18px; background: var(--paper); }
+.dsd-hoertext summary { cursor: pointer; min-height: 44px; display: list-item; padding: 10px 0; box-sizing: border-box; font-weight: 600; }
+.dsd-hoertext h3 { font-size: 15px; margin: 14px 0 4px; color: var(--teal-dark); } .dsd-hoertext p { margin: 0 0 8px; line-height: 1.55; }
+.dsd-ende { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.dsd-tab td { text-align: center; } .dsd-tab td:first-child { text-align: left; }
+
+/* ---- Arbeitsblatt in Schritten (O-26, 22.12.2026; Muster entwurf_design/muster.html) ---- */
+#actBody { --bs-gelb: #FFE98A; --bs-tinte: #1F3F8F; }
+#actBody mark, #blattSheet mark { background: var(--bs-gelb); color: inherit; padding: 0 3px; border-radius: 3px; }
+.bs-balken { height: 6px; background: #cfdcd8; border-radius: 3px; overflow: hidden; margin: 4px 0 6px; }
+.bs-balken i { display: block; height: 100%; background: var(--teal); }
+.blatt-auftrag.bs-tun { display: flex; align-items: center; gap: 12px; border: 0; border-radius: 14px; padding: 12px 16px; margin: 8px 0 14px; }
+.blatt-auftrag.bs-tun .sym { flex: none; width: 30px; height: 30px; }
+.blatt-auftrag.bs-tun p { display: flex; flex: 1; align-items: baseline; gap: 10px; flex-wrap: wrap; color: inherit; }
+.blatt-auftrag.bs-tun .blatt-wo { font-size: 20px; }
+.blatt-auftrag.bs-tun small { margin-left: auto; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.blatt-auftrag.bs-tun.bs-lesen { background: #ECEAE2; color: var(--ink); padding: 12px 16px; }
+.blatt-auftrag.bs-tun.bs-schreiben { background: var(--teal); color: #fff; }
+.blatt-auftrag.bs-tun.bs-vokabeln { background: #F3D68F; color: #4d3300; }
+.blatt-auftrag.bs-tun.bs-fertig { background: #3F7D50; color: #fff; }
+.bs-anw { list-style: none; margin: 14px 0; padding: 0; counter-reset: a; }
+.bs-anw li { position: relative; padding: 4px 0 4px 40px; margin: 6px 0; font-size: 19px; line-height: 1.45; counter-increment: a; }
+.bs-anw li::before { content: counter(a); position: absolute; left: 0; top: 5px; width: 27px; height: 27px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+.bs-anw.eins li { padding-left: 0; } .bs-anw.eins li::before { display: none; }
+.bs-nowrap { white-space: nowrap; }
+.bs-leer { background: var(--bs-gelb); border-radius: 3px; display: inline-block; min-width: 64px; height: 1.25em; vertical-align: -.25em; }
+.bs-saetze li.bs-bsp { background: #EEF4F2; border-radius: 8px; }
+.bs-btag { font-style: normal; font-weight: 700; font-size: 13px; color: var(--teal-dark); display: block; }
+.bs-heftkopf { font-weight: 700; font-size: 15px; margin: 20px 0 6px; color: var(--ink-soft); }
+.bs-heft { background: linear-gradient(#0000 33px, #C9D8EA 33px) 0 7px / 100% 34px, #fff; border: 1px solid #C9D8EA; border-left: 0; border-radius: 4px 10px 10px 4px; padding: 7px 12px 13px 44px; position: relative; color: var(--bs-tinte); line-height: 34px; overflow-x: auto; font-size: 17px; }
+.bs-heft::before { content: ""; position: absolute; left: 32px; top: 0; bottom: 0; width: 2px; background: #E7A6A0; }
+.bs-heft .bs-datum { text-align: right; } .bs-heft .bs-ueb { font-weight: 700; text-decoration: underline; text-underline-offset: 5px; } .bs-heft p { margin: 0; }
+.bs-heft table { border-collapse: collapse; background: #fff; width: 100%; line-height: 1.35; font-size: 15px; }
+.bs-heft td, .bs-heft th { border: 1.5px solid var(--bs-tinte); padding: 7px; text-align: left; font-weight: 400; height: 38px; hyphens: auto; } .bs-heft th { font-weight: 700; }
+.bs-heft td.bs-leerz { background: #FFF6CC; }
+.bs-satz { font-size: 17px; }
+.wl.bs-wl { display: block; border: 0; }
+.bs-wk { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 12px 0; overflow-wrap: anywhere; }
+.bs-ab { font-size: 13px; font-weight: 700; color: #7a5a00; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 4px; }
+.bs-w { font-weight: 700; font-size: 19px; }
+.bs-w .vok.bs-wort { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; border-bottom: 2px dotted var(--teal); }
+.bs-pl { font-size: 17px; margin-top: 2px; } .bs-b { font-size: 17px; margin-top: 4px; }
+.bs-klein { color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+.bs-formen { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; margin-top: 8px; font-size: 16px; }
+.bs-info { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 4px; }
+.bs-z { margin-top: 8px; } .bs-z p { margin: 0; font-size: 17px; }
+.bs-lab { display: block; font-size: 13px; font-weight: 700; color: var(--teal-dark); }
+.bs-sp { font-size: 20px; line-height: 1.4; }
+.bs-z .ueb-melden { margin-top: 2px; padding: 2px 0; min-height: 0; border: 0; background: none; color: var(--ink-soft); font-size: 13px; font-weight: 400; text-decoration: underline; box-shadow: none; }
+.bs-check { list-style: none; padding: 0; }
+.bs-check li label { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 10px 0; cursor: pointer; }
+.bs-check li input { width: 26px; height: 26px; flex: none; accent-color: #3F7D50; }
+.bs-hilfen { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 6px; }
+.bs-hilfen .btn { flex: 1 1 150px; min-height: 48px; }
+.blatt-nav.bs-nav { position: sticky; bottom: 0; background: var(--bg, #FAF7F1); padding: 10px 0; border-top: 1px solid var(--line); z-index: 5; flex-wrap: nowrap; }
+.blatt-nav.bs-nav #blattWeiter, .blatt-nav.bs-nav #blattFertig { flex: 1; min-height: 52px; font-size: 18px; }
+.blatt-nav.bs-nav #blattZurueck { min-height: 52px; }
+#blattSheet { position: fixed; inset: 0; z-index: 45; background: rgba(20, 35, 32, .5); display: flex; align-items: flex-end; justify-content: center; }
+#blattSheet .bs-sheet { width: 100%; max-width: 640px; max-height: 82vh; overflow-y: auto; background: var(--bg, #FAF7F1); border-radius: 18px 18px 0 0; }
+#blattSheet header { position: sticky; top: 0; background: var(--bg, #FAF7F1); display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); font-weight: 700; z-index: 1; }
+#blattSheet section { padding: 6px 18px 24px; }
+body.bs-sheet-offen { overflow: hidden; }
+#vokBox { z-index: 60; }
+
   /* ---- Übersicht (Lehrkraft-Startseite) ---- */
   .ub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
   .ub-chip { padding: 6px 12px; border-radius: 999px; background: #EFEBDD; font-size: 14px; }

@@ -2735,6 +2735,7 @@ function bilderFuerFehler(id, f) {
 // Lernfeld-Test -> "… · Lernfeld-Test"; Stufen ohne Lernfeld-Nummer (z. B. Grammatik-Training) -> "A1 · Grammatik-Training".
 function lernfeldZeile(id) {
   const lf = CURRICULUM.find(s => s.items.indexOf(id) >= 0);
+  if (!lf && TESTS[id] && TESTS[id].dsd) return 'DSD-Training · Modellsatz ' + TESTS[id].dsdSatz;
   if (!lf) return 'Werkstattarbeit DaZ';
   const nr = (/^[AB]\d\.(\d+)\s/.exec(lf.name) || /^Lernfeld (\d+)/.exec(lf.name) || [])[1];
   const teile = [lf.niveau, nr ? 'Lernfeld ' + nr : lf.name];
@@ -3245,6 +3246,7 @@ function doppelteAuswahlOk(t) {
     Object.entries(n).forEach(([v, k]) => { if (k > 1) doppelt.push(v); });
   });
   if (!doppelt.length) return true;
+  if (t.dsd) return confirm(doppelt.map(v => `Du hast „${v}“ mehr als einmal gewählt.`).join('\n') + '\n\nJede Antwort passt nur einmal. Trotzdem auswerten?');
   return confirm(doppelt.map(v => `Anzeige ${v} kommt ${'zweimal'} vor.`).join('\n') + '\n\nJede Anzeige passt nur einmal. Trotzdem abschicken?');
 }
 // Wortzähler unter den Schreibfeldern (nur Anzeige, kein Zwang)
@@ -3551,6 +3553,139 @@ function blattBlockHtml(b, vok) {
   if (b.art === 'bezug') return `<details class="blatt-bezug" open><summary>Zum Nachschauen: ${escapeHtml(b.titel || '')}</summary>${(b.bloecke || []).map(x => blattBlockHtml(x, vok)).join('')}</details>`;   // Merkliste 14.11., Punkt 4
   return '';
 }
+// ---------------- ARBEITSBLATT IN SCHRITTEN (O-26, Lukas 22.12.2026: „Ja, einbauen“) ----------------
+// Je Bildschirm eine Sache: Lesen, Ins Heft schreiben, Ins Vokabelheft schreiben, Fertig. Gelb = das wird geschrieben.
+// „Überschrift und Datum“ ist kein eigener Auftrag mehr, sondern steht im Heftbild der ersten Schreibaufgabe.
+// Regeln, Erklärungen und Texte zum Nachschauen liegen hinter Knöpfen. Die Blattdaten bleiben unverändert (Muster: entwurf_design/).
+const BS_PRON = /^(ich|du|er|sie|es|wir|ihr|man|er\/sie\/es|sie\/Sie)\b/;
+const BS_TUN = { lesen: 'Lesen', schreiben: 'Ins Heft schreiben', vokabeln: 'Ins Vokabelheft schreiben', fertig: 'Fertig?' };
+const BS_WO = { lesen: 'lesen', schreiben: 'heft', vokabeln: 'vokabelheft', fertig: 'heft' };
+const BS_SYM = { lesen: WO_SYMBOL.lesen, schreiben: WO_SYMBOL.heft, vokabeln: WO_SYMBOL.vokabelheft, fertig: SYM('<path d="M4 13l5 5L20 6"/>') };
+const bsRoh = t => String(t || '').replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1').replace(/\*\*/g, '');
+function blattSchritte(b) {
+  const L = []; let kopf = '', erste = true;
+  b.seiten.forEach((s, si) => {
+    const titel = s.titel.replace(/^(Lesen und Heft|Bilder und Heft|Heft|Lesen|Bilder|Bild|Merke|Wörter): ?/, '');
+    let hilfe = [], puffer = [], jetzt = null, leseText = '';
+    const leseSchritt = () => {
+      if (!puffer.length && !leseText) return;
+      L.push({ typ: 'lesen', seite: si, titel, anw: leseText, mat: puffer, hilfe: hilfe.slice() });
+      puffer.forEach(x => { if (['merk', 'text', 'dialog', 'bild', 'tabelle', 'blasen'].indexOf(x.art) >= 0) hilfe.push(x); });
+      puffer = []; leseText = '';
+    };
+    s.bloecke.forEach(x => {
+      if (x.art === 'auftrag' && x.wo === 'heft' && /oben auf die Seite/.test(x.text)) { kopf = bsRoh((x.text.match(/„(.+)“/) || [])[1] || b.titel); return; }
+      if (x.art === 'auftrag' && x.wo === 'lesen') { jetzt = null; leseSchritt(); leseText = x.text; return; }
+      if (x.art === 'auftrag' && x.wo === 'vokabelheft') { leseSchritt(); jetzt = { typ: 'vokabeln', mat: [] }; return; }
+      if (x.art === 'wortliste') {   // Verbformen zum Verb, höchstens 6 Wörter je Bildschirm
+        const w = [];
+        x.woerter.forEach(y => { if (!y.stichwort && BS_PRON.test(y.de) && w.length) (w[w.length - 1].formen = w[w.length - 1].formen || []).push(y.de); else w.push(Object.assign({}, y)); });
+        const n = Math.ceil(w.length / 6);
+        for (let i = 0; i < n; i++) L.push({ typ: 'vokabeln', seite: si, woerter: w.slice(i * 6, i * 6 + 6), von: i * 6 + 1, bis: Math.min(w.length, i * 6 + 6), alle: w.length, mat: [], hilfe: [] });
+        jetzt = null; return;
+      }
+      if (x.art === 'auftrag') {   // Schreibaufgabe
+        const eng = [];
+        while (!leseText && puffer.length && ['blasen', 'h', 'hinweis', 'bildwoerter'].indexOf(puffer[puffer.length - 1].art) >= 0) eng.unshift(puffer.pop());
+        leseSchritt();
+        const m = x.text.match(/^(Aufgabe \d+[a-z]?)\s*:?\s*([\s\S]*)$/);
+        jetzt = { typ: 'schreiben', seite: si, titel: m ? m[1] : titel, anw: m ? m[2] : x.text, mat: eng, hilfe, kopf: erste ? kopf : '' };
+        erste = false; L.push(jetzt); return;
+      }
+      if (x.art === 'checkliste' && si === b.seiten.length - 1) { leseSchritt(); jetzt = { typ: 'fertig', seite: si, punkte: x.punkte, mat: [], hilfe: [] }; L.push(jetzt); return; }
+      if (x.art === 'erklaerung' || x.art === 'bezug') { hilfe.push(x); return; }
+      if (jetzt && jetzt.mat.length && (x.art === 'merk' || x.art === 'text')) jetzt = null;
+      (jetzt ? jetzt.mat : puffer).push(x);
+    });
+    leseSchritt();
+  });
+  return L;
+}
+// Anweisung: ein Satz = ein nummerierter Schritt, das Tun-Wort fett
+const BS_VERB = /^((?:Dann |Danach )?)(Schreibe?|Zeichne|Übertrage|Ergänze|Beschrifte|Setze|Lies|Finde|Ordne|Bilde|Steigere|Bestimme|Beantworte|Antworte|Nenne|Unterstreiche|Verbinde|Male|Sieh|Suche|Markiere|Rechne|Notiere|Frage|Erzähle|Formuliere|Vergleiche|Übersetze|Berichte)(?=[\s.!])/;
+function blattAnweisungHtml(t) {
+  const q = String(t || '').replace(/z\. B\./g, 'z.\u00a0B.');
+  const l = q.split(/(?<=[^\d\s][.?!])\s+(?=[A-ZÄÖÜ\[„])|(?<=\d\.)\s+(?=Schreibe|Zeichne|Ergänze)/).filter(x => x.trim() && !/^(Tippe (unten )?auf ein Wort|Das erste ist das Beispiel|Die erste Zeile ist das Beispiel)/.test(bsRoh(x)));
+  if (!l.length) return '';
+  return `<ol class="bs-anw${l.length < 2 ? ' eins' : ''}">${l.map(x => {
+    const v = x.match(/^((?:Dann |Danach )?)\[\[([^|\]]+)\|[^\]]+\]\]/);
+    const h = blattInline(x).replace(/(<button type="button" class="vok"[^>]*>[^<]*<\/button>)([.,:;?!)“]+)/g, '<span class="bs-nowrap">$1$2</span>');
+    return `<li>${BS_VERB.test(x) ? h.replace(BS_VERB, '$1<strong>$2</strong>') : v && BS_VERB.test(v[2] + ' ') ? h.replace(/(<button type="button" class="vok".*?<\/button>)/, '<strong>$1</strong>') : h}</li>`;
+  }).join('')}</ol>`;
+}
+function bsLueckenGelb(html) { return html.replace(/_{2,}/g, '<span class="bs-leer"></span>'); }
+function blattSchrittBlock(x, vok) {   // wie blattBlockHtml, nur: Beispielzeile markiert, Lücken gelb
+  if (x.art === 'saetze') {
+    const l = x.zeilen.some(z => /__/.test(z));
+    return `<ol class="blatt-saetze bs-saetze">${x.zeilen.map((z, i) => { const bsp = l && i === 0 && !/_{2,}/.test(z); return `<li${bsp ? ' class="bs-bsp"' : ''}>${bsp ? '<em class="bs-btag">Beispiel</em>' : ''}${bsLueckenGelb(blattInline(z))}</li>`; }).join('')}</ol>`;
+  }
+  return blattBlockHtml(x, vok);
+}
+function bsTabelleHeft(t) {
+  const leer = t.zeilen.length < 2;
+  return `<table><thead><tr>${t.kopf.map(k => `<th>${blattInline(k)}</th>`).join('')}</tr></thead><tbody>${t.zeilen.map(z => `<tr>${z.map(c => `<td${c ? '' : ' class="bs-leerz"'}>${blattInline(c)}</td>`).join('')}</tr>`).join('')}${leer ? `<tr>${t.kopf.map(() => '<td class="bs-leerz"></td>').join('')}</tr>` : ''}</tbody></table>`;
+}
+// Vokabel-Karte (Lukas 22.12.): oben gelb zum Abschreiben (Wort mit Artikel, Plural, Verbformen, Beispiel),
+// darunter beschriftet: eigene Sprache(n) mit Meldeknopf, „Auf Deutsch erklärt“, Englisch.
+function blattWortKarte(w, vok) {
+  const v = w.stichwort && vok ? vok[w.stichwort] : null, sp = meineSprachen();
+  const zeilen = String(w.de).split('\n'), m = /^(der|die|das)\b/.exec(w.stichwort || '');
+  const plural = zeilen.slice(1).join(', ') || (v && v.pl) || '';
+  const gen = m ? (NUR_PLURAL.indexOf(w.stichwort) >= 0 ? 'nur Plural' : GENUS[m[1]] + (plural ? '' : ' · kein Plural')) : '';
+  const wort = w.stichwort ? `<button type="button" class="vok bs-wort" data-vok="${escapeHtml(w.stichwort)}"><mark>${escapeHtml(zeilen[0])}</mark></button>` : `<mark>${escapeHtml(zeilen[0])}</mark>`;
+  const spr = v ? sp.map(k => { const t = v.sp && v.sp[k];
+    return `<div class="bs-z"><span class="bs-lab">Auf ${escapeHtml(SPRACHEN[k])}</span>${t ? `<div class="bs-sp" dir="auto">${escapeHtml(t)}</div>${UNGEPRUEFT.indexOf(k) >= 0 ? '<span class="vok-fehlt">(noch nicht geprüft)</span> ' : ''}<button type="button" class="btn small secondary ueb-melden" data-wort="${escapeHtml(w.stichwort)}" data-sp="${k}" data-text="${escapeHtml(t)}"${uebGemeldet(w.stichwort, k) ? ' disabled>✓ Gemeldet. Danke!' : '>Übersetzung ist falsch'}</button>` : '<span class="vok-fehlt">noch keine Übersetzung</span>'}</div>`; }).join('') : '';
+  return `<div class="bs-wk"><div class="bs-ab">Abschreiben</div><div class="bs-w">${wort}</div>
+    ${plural ? `<div class="bs-pl"><span class="bs-klein">Plural:</span> <mark>${escapeHtml(plural)}</mark></div>` : ''}
+    ${gen ? `<div class="bs-klein">${gen}</div>` : ''}
+    ${w.formen ? `<div class="bs-formen">${w.formen.map(f => `<span><mark>${escapeHtml(f)}</mark></span>`).join('')}</div>` : ''}
+    ${v && v.bsp ? `<div class="bs-b"><span class="bs-klein">Beispiel:</span> <mark>${escapeHtml(v.bsp)}</mark></div>` : ''}
+    ${v ? `<div class="bs-info">${spr}${v.erkl ? `<div class="bs-z"><span class="bs-lab">Auf Deutsch erklärt</span><p>${escapeHtml(v.erkl)}</p></div>` : ''}${v.en ? `<div class="bs-z"><span class="bs-lab">Englisch</span><p lang="en">${escapeHtml(v.en)}</p></div>` : ''}</div>` : ''}</div>`;
+}
+function bsSprachWahl(wofuer) {
+  return meineSprachen().length ? '' : `<p class="blatt-hinweis">Wähle deine Sprache, dann steht ${wofuer} auch in deiner Sprache: <select class="wl-sprache"><option value="">—</option>${Object.keys(SPRACHEN).map(k => `<option value="${k}">${SPRACHEN[k]}</option>`).join('')}</select></p>`;
+}
+function blattSchrittHtml(b, s) {
+  const vok = b.vokabeln;
+  let h = `<div class="blatt-auftrag bs-tun bs-${s.typ} wo-${BS_WO[s.typ]}">${BS_SYM[s.typ]}<p><strong class="blatt-wo">${BS_TUN[s.typ]}</strong>${s.typ === 'schreiben' ? `<small>${escapeHtml(s.titel)}</small>` : s.typ === 'vokabeln' && s.alle > 6 ? `<small>${s.von}–${s.bis} von ${s.alle}</small>` : ''}</p></div>`;
+  if (s.typ === 'lesen') h += `<h2 class="blatt-h2">${blattInline(s.titel)}</h2>` + blattAnweisungHtml(s.anw) + s.mat.map(x => blattSchrittBlock(x, vok)).join('');
+  if (s.typ === 'schreiben') {
+    const tabelle = s.mat.find(x => x.art === 'tabelle' && /Tabelle|Spalte/.test(bsRoh(s.anw)));
+    const bsp = s.mat.filter(x => x.art === 'hinweis' && /^Beispiele?:/.test(x.text));
+    const rest = s.mat.filter(x => x !== tabelle && bsp.indexOf(x) < 0);
+    h += blattAnweisungHtml(s.anw) + rest.map(x => blattSchrittBlock(x, vok)).join('');
+    if (s.kopf || tabelle || bsp.length || !rest.some(x => ['saetze', 'bildreihe', 'tabelle'].indexOf(x.art) >= 0))
+      h += `<p class="bs-heftkopf">So sieht es in deinem Heft aus:</p><div class="bs-heft">${s.kopf ? `<p class="bs-datum">${new Date().toLocaleDateString('de-DE')}</p><p class="bs-ueb">${escapeHtml(s.kopf)}</p>` : ''}<p><b>${escapeHtml(s.titel)}</b></p>${bsp.map(x => x.text.replace(/^Beispiele?:\s*/, '').split(' · ').map(y => `<p>${blattInline(y)}</p>`).join('')).join('')}${tabelle ? bsTabelleHeft(tabelle) : '<p><span class="bs-leer" style="width:80%"></span></p>'}</div>`;
+  }
+  if (s.typ === 'vokabeln') h += `<p class="bs-satz">Schreibe alles ab, was <mark>gelb</mark> ist. Darunter steht, was das Wort bedeutet.</p>${bsSprachWahl('die Übersetzung')}<div class="wl bs-wl">${(s.woerter || []).map(w => blattWortKarte(w, vok)).join('')}</div>`;
+  if (s.typ === 'fertig') h += `<h2 class="blatt-h2">Hast du alles im Heft?</h2><ul class="blatt-check bs-check">${s.punkte.map(p => `<li><label><input type="checkbox"><span>${blattInline(p)}</span></label></li>`).join('')}</ul>` + s.mat.map(x => blattSchrittBlock(x, vok)).join('');
+  return h;
+}
+function blattHilfeKnoepfe(s) {
+  const e = s.hilfe || [], sp = meineSprachen();
+  const regel = e.filter(x => x.art === 'merk' || x.art === 'tabelle'), erk = e.filter(x => x.art === 'erklaerung'), txt = e.filter(x => ['text', 'dialog', 'bild', 'bezug', 'blasen'].indexOf(x.art) >= 0);
+  const kn = [];
+  if (s.typ === 'schreiben' && regel.length) kn.push(['Regel ansehen', regel]);
+  if (erk.length) kn.push(['Erklärung' + (sp.length === 1 ? ' · ' + SPRACHEN[sp[0]] : ''), erk]);
+  if (s.typ === 'schreiben' && txt.length) kn.push(['Text ansehen', txt]);
+  return kn;
+}
+function blattSheetZeigen(b, titel, bloecke, neuZeichnen) {
+  let d = document.getElementById('blattSheet');
+  if (!d) { d = document.createElement('div'); d.id = 'blattSheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); document.body.appendChild(d); }
+  const male = () => {
+    d.innerHTML = `<div class="bs-sheet"><header><span>${escapeHtml(titel)}</span><button type="button" class="btn secondary small bs-zu">Schließen</button></header><section>${bloecke.map(x => blattBlockHtml(x, b.vokabeln)).join('')}</section></div>`;
+    d.querySelector('.bs-zu').addEventListener('click', blattSheetZu);
+    d.querySelectorAll('.vok').forEach(v => v.addEventListener('click', () => zeigeVokabel(b, v.getAttribute('data-vok'), v)));
+    d.querySelectorAll('.wl-sprache').forEach(x => x.addEventListener('change', () => { try { localStorage.setItem('daz_sprache', x.value); } catch (e) { /* egal */ } male(); if (neuZeichnen) neuZeichnen(); }));
+  };
+  male();
+  d.onclick = e => { if (e.target === d) blattSheetZu(); };
+  document.body.classList.add('bs-sheet-offen');
+}
+function blattSheetZu() { const d = document.getElementById('blattSheet'); if (d) d.remove(); document.body.classList.remove('bs-sheet-offen'); vokabelZu(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') blattSheetZu(); });
+function blattSchrittKey(id) { return 'daz_blattschritt:' + id + ':' + slug(currentActivityName); }
 async function zeigeArbeitsblatt(a, id) {
   const body = document.getElementById('actBody');
   body.innerHTML = '<p class="hint">Das Arbeitsblatt wird geladen …</p>';
@@ -3563,29 +3698,38 @@ async function zeigeArbeitsblatt(a, id) {
     const n = document.getElementById('blattNochmal'); if (n) n.addEventListener('click', () => zeigeArbeitsblatt(a, id));
     return;
   }
+  const L = blattSchritte(b);
   let seite = 0;
-  try { seite = Math.min(b.seiten.length - 1, Math.max(0, parseInt(localStorage.getItem(blattSeiteKey(id)) || '0', 10) || 0)); } catch (e) { /* egal */ }
+  try {
+    const gem = localStorage.getItem(blattSchrittKey(id)), alt = localStorage.getItem(blattSeiteKey(id));
+    if (gem !== null) seite = parseInt(gem, 10) || 0;
+    else if (alt !== null) { const t = parseInt(alt, 10) || 0; seite = Math.max(0, L.findIndex(x => x.seite >= t)); }   // gemerkter Teil von vor O-26
+    seite = Math.min(L.length - 1, Math.max(0, seite));
+  } catch (e) { /* egal */ }
+  blattSheetZu();
   const zeichne = () => {
-    try { localStorage.setItem(blattSeiteKey(id), String(seite)); } catch (e) { /* egal */ }
-    const s = b.seiten[seite], letzte = seite === b.seiten.length - 1;
+    try { localStorage.setItem(blattSchrittKey(id), String(seite)); } catch (e) { /* egal */ }
+    const s = L[seite], letzte = seite === L.length - 1;
     const st = (progressCache.statusInfo || {})[id];
     const z = blattZustand(id, st, progressCache.doneTests);
-    const hinweisOben = z === 'nochmal' && st.comment ? `<div class="blatt-auftrag wo-heft">${WO_SYMBOL.heft}<p><strong class="blatt-wo">Deine Lehrkraft:</strong> ${zitat(st.comment)}</p></div>` : '';
+    const hinweisOben = z === 'nochmal' && st.comment ? `<div class="blatt-auftrag wo-heft bs-lk">${WO_SYMBOL.heft}<p><strong class="blatt-wo">Deine Lehrkraft:</strong> ${zitat(st.comment)}</p></div>` : '';
     let fertigHtml = '';
     if (letzte) fertigHtml = z === 'heft_zeigen' ? '<p class="blatt-status">✓ Du hast auf „Fertig“ getippt. Zeig dein Heft und dein Vokabelheft deiner Lehrkraft.</p>'
       : z === 'erledigt' ? '<p class="blatt-status">✓ Dieses Arbeitsblatt ist erledigt.</p>'
       : '<button type="button" class="btn ok" id="blattFertig">Fertig – ich zeige mein Heft</button>';
+    const kn = blattHilfeKnoepfe(s);
     body.innerHTML = `${hinweisOben}
-      <div class="blatt-punkte">${b.seiten.map((_, i) => `<span class="${i === seite ? 'an' : i < seite ? 'vorbei' : ''}"></span>`).join('')}</div>
-      <div class="blatt-seitenkopf">Teil ${seite + 1} von ${b.seiten.length}</div>
-      <h2 class="blatt-h2">${blattInline(s.titel)}</h2>
-      ${s.bloecke.map(bl => blattBlockHtml(bl, b.vokabeln)).join('')}
-      <div class="blatt-nav">
+      <div class="bs-balken" aria-hidden="true"><i style="width:${(seite + 1) / L.length * 100}%"></i></div>
+      <div class="blatt-seitenkopf">Teil ${seite + 1} von ${L.length}</div>
+      <div class="bs-schritt bs-typ-${s.typ}">${blattSchrittHtml(b, s)}</div>
+      ${kn.length ? `<div class="bs-hilfen">${kn.map((k, n) => `<button type="button" class="btn secondary bs-hilfe" data-h="${n}">${escapeHtml(k[0])}</button>`).join('')}</div>` : ''}
+      <div class="blatt-nav bs-nav">
         ${seite > 0 ? '<button type="button" class="btn secondary" id="blattZurueck">← Zurück</button>' : '<span></span>'}
         ${letzte ? fertigHtml : '<button type="button" class="btn" id="blattWeiter">Weiter →</button>'}
       </div>`;
     body.querySelectorAll('.vok').forEach(v => v.addEventListener('click', () => zeigeVokabel(b, v.getAttribute('data-vok'), v)));
     body.querySelectorAll('.wl-sprache').forEach(s => s.addEventListener('change', () => { try { localStorage.setItem('daz_sprache', s.value); } catch (e) { /* egal */ } zeichne(); }));
+    body.querySelectorAll('.bs-hilfe').forEach(k => k.addEventListener('click', () => { const x = kn[+k.getAttribute('data-h')]; blattSheetZeigen(b, x[0], x[1], zeichne); }));
     // Bilder groß ansehen: ein gemeinsamer Handler für alle Seiten (bildGrossZeigen in snip_shared.js, 14.11.2026)
     const zb = document.getElementById('blattZurueck'); if (zb) zb.addEventListener('click', () => { seite--; zeichne(); window.scrollTo(0, 0); });
     const wb = document.getElementById('blattWeiter'); if (wb) wb.addEventListener('click', () => { seite++; zeichne(); window.scrollTo(0, 0); });
@@ -3805,7 +3949,7 @@ function nurAnsehenModus(view, an, abgabe) {
   const w = document.getElementById(vid).querySelector('.wrap');
   ['click', 'keydown', 'input', 'change'].forEach(ev => w.addEventListener(ev, e => {
     if (!e.isTrusted || !document.getElementById(vid).classList.contains('nur-ansehen')) return;
-    if (e.target.closest && e.target.closest('#einstieg, .ansehen-hinweis')) return;
+    if (e.target.closest && e.target.closest('#einstieg, .ansehen-hinweis, .dsd-frei, #leseKnopf, #leseFenster')) return;
     e.stopPropagation(); e.preventDefault();
   }, true));
 });
@@ -4691,3 +4835,226 @@ renderJetztDran = function () { if (kastenLauf && kastenLauf.name === document.g
 const _startTestOhneKasten = startTest, _openActivityOhneKasten = openActivity;
 startTest = function (testId) { const self = this, a = arguments; if (kastenAbfangen(testId, () => _startTestOhneKasten.apply(self, a))) return; return _startTestOhneKasten.apply(this, a); };
 openActivity = function (actId) { const self = this, a = arguments; if (kastenAbfangen(actId, () => _openActivityOhneKasten.apply(self, a))) return; return _openActivityOhneKasten.apply(this, a); };
+
+
+// ==================== DSD-TRAINING (O-23, Lukas 22.12.2026) ====================
+// Eigener Bereich neben dem Lernpfad: Modellsätze des Deutschen Sprachdiploms I (data/dsd.js aus gen_dsd.py, Ton in audio/).
+// Sperrt nichts und zählt nicht zum Lernpfad. Die Lehrkraft schaltet ihn je Kind frei: dsd:frei:<kind> = { frei: true|false }.
+// Lesen/Hören: wird sofort ausgewertet, beliebig oft wiederholbar, keine Abgabe an die Lehrkraft. Gespeichert wird nur der Stand
+// dsd:<teil>:<kind> = { am, punkte, max, best, versuche, antworten }. Schreiben: normale Abgabe (die Lehrkraft bewertet).
+const dsdStand = { sl: '', frei: false, teile: {} };   // aus schuelerStand
+const dsdMeine = {};                                    // in dieser Sitzung ausgewertet (Schlüssel -> Stand)
+let dsdSatzOffen = null;
+
+function istDsd(id) { return !!(TESTS[id] && TESTS[id].dsd); }
+function istDsdAuto(id) { return istDsd(id) && TESTS[id].kindLabel === 'dsd_auto'; }
+function dsdKey(id, sl) { return 'dsd:' + id + ':' + sl; }
+
+const _ladeSchuelerStandOhneDsd = ladeSchuelerStand;
+ladeSchuelerStand = async function (sl) {
+  const r = await _ladeSchuelerStandOhneDsd(sl);
+  if (r[1] && r[1].status === 'fulfilled') {
+    let frei = false; const teile = {};
+    ((r[1].value && r[1].value.items) || []).forEach(({ key, value }) => {
+      const t = String(key).split(':');
+      if (t[0] !== 'dsd' || t[2] !== sl || !value) return;
+      try { const o = JSON.parse(value); if (t[1] === 'frei') frei = o.frei === true; else teile[t[1]] = o; } catch (e) { /* kaputter Eintrag */ }
+    });
+    dsdStand.sl = sl; dsdStand.frei = frei; dsdStand.teile = teile;
+  }
+  return r;
+};
+// Neuester Stand eines Teils: Server, diese Sitzung oder noch im Postausgang (ohne Internet ausgewertet)
+function dsdTeilStand(id, sl) {
+  const key = dsdKey(id, sl), l = [dsdStand.sl === sl ? dsdStand.teile[id] : null, dsdMeine[key]];
+  postausgang().forEach(x => x.items.forEach(it => { if (it.key === key && it.value) try { l.push(JSON.parse(it.value)); } catch (e) { /* egal */ } }));
+  return l.filter(Boolean).sort((a, b) => (Date.parse(b.am) || 0) - (Date.parse(a.am) || 0))[0] || null;
+}
+function dsdSichtbar(name) { return typeof DSD_SAETZE !== 'undefined' && !!name && (istPruefkonto(name) || (dsdStand.sl === slug(name) && dsdStand.frei)); }
+
+// ---------------- KARTE AUF DER STARTSEITE ----------------
+function dsdZeile(id, sl) {
+  const t = TESTS[id], pausiert = progressCache.pausierteTests && progressCache.pausierteTests.has(id);
+  const knopf = (was, text, zweit) => `<button type="button" class="btn small${zweit ? ' secondary' : ''}" data-dsd="${was}" data-id="${id}">${text}</button>`;
+  let stand = '', knoepfe = '';
+  if (istDsdAuto(id)) {
+    const s = dsdTeilStand(id, sl);
+    stand = s ? `<span class="dsd-stand">${s.punkte} von ${s.max} richtig${s.versuche > 1 ? ` · bestes Ergebnis: ${s.best}` : ''}</span>` : '';
+    knoepfe = pausiert ? knopf('start', 'Weiter') : knopf('start', s ? 'Nochmal üben' : 'Starten', !!s);
+    if (s) knoepfe += ' ' + knopf('loesung', 'Lösung', true);
+  } else {
+    const st = (progressCache.statusInfo || {})[id], ab = ablaufStatus(st, id);
+    const abgegeben = (progressCache.doneTests && progressCache.doneTests.has(id)) || postausgangIds(sl).has(id);
+    if (ab === 'wiederholung_frei') { stand = '<span class="dsd-stand">Schreibe den Text noch einmal.</span>'; knoepfe = knopf('start', 'Neu schreiben') + ' ' + knopf('ergebnis', 'Rückmeldung', true); }
+    else if (st && st.reviewKey) { stand = '<span class="dsd-stand">Deine Lehrkraft hat den Text angesehen.</span>'; knoepfe = knopf('ergebnis', 'Rückmeldung'); }
+    else if (abgegeben) { stand = '<span class="dsd-stand">Abgegeben. Deine Lehrkraft liest den Text.</span>'; knoepfe = knopf('ansehen', 'Nochmal ansehen', true); }
+    else knoepfe = knopf('start', pausiert ? 'Weiter' : 'Starten');
+  }
+  return `<li class="dsd-teil"><div class="dsd-teil-text"><strong>${escapeHtml(t.title)}</strong>${stand}</div><div class="dsd-teil-knopf">${knoepfe}</div></li>`;
+}
+function dsdKarteHtml(name) {
+  const sl = slug(name);
+  let h = `<section class="dsd-karte" aria-label="DSD-Training"><h2 class="jetzt-titel">DSD-Training</h2>
+    <p class="jetzt-text">Übe für das Deutsche Sprachdiplom. Du kannst jeden Teil so oft machen, wie du willst.</p>`;
+  DSD_SAETZE.forEach(s => {
+    const auto = s.teile.filter(istDsdAuto), fertig = auto.filter(id => dsdTeilStand(id, sl)).length;
+    const gruppe = (titel, re) => `<h3 class="dsd-h">${titel}</h3><ul class="dsd-liste">${s.teile.filter(id => re.test(id)).map(id => dsdZeile(id, sl)).join('')}</ul>`;
+    h += `<details class="dsd-satz" data-nr="${s.nr}"${dsdSatzOffen === s.nr ? ' open' : ''}><summary>${escapeHtml(s.titel)} <span class="dsd-zahl">${fertig} von ${auto.length} Teilen geübt</span></summary>
+      ${gruppe('Lesen', /_lesen/)}${gruppe('Hören', /_hoeren/)}${gruppe('Schreiben', /_schreiben/)}</details>`;
+  });
+  return h + '</section>';
+}
+function dsdZeichnen() {
+  const name = document.getElementById('startName').value.trim(), bereich = jetztDranBereich();
+  let el = document.getElementById('dsdBereich');
+  if (!el) { el = document.createElement('div'); el.id = 'dsdBereich'; bereich.after(el); }
+  const gesperrt = (typeof wocheSperre === 'function' && wocheSperre()) || wocheManuell || wocheChatOffen || kastenLauf;   // dann ist etwas anderes offen
+  el.innerHTML = progressCache.loaded && progressCache.name === name && dsdSichtbar(name) && !gesperrt ? dsdKarteHtml(name) : '';
+}
+const _renderJetztDranOhneDsd = renderJetztDran;
+renderJetztDran = function () { const r = _renderJetztDranOhneDsd.apply(this, arguments); dsdZeichnen(); return r; };
+
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.classList || !d.classList.contains('dsd-satz') || !d.isConnected) return;
+  const nr = Number(d.dataset.nr); if (d.open) dsdSatzOffen = nr; else if (dsdSatzOffen === nr) dsdSatzOffen = null;
+}, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-dsd]'); if (!b) return;
+  const id = b.dataset.id || currentTestId, name = document.getElementById('startName').value.trim();
+  if (istDsd(id)) dsdSatzOffen = TESTS[id].dsdSatz;   // beim Zurückkommen ist derselbe Satz offen
+  if (b.dataset.dsd === 'start') startTest(id, name);
+  else if (b.dataset.dsd === 'loesung') dsdLoesungZeigen(id, name, false);
+  else if (b.dataset.dsd === 'ergebnis') zeigeErgebnis(id, name);
+  else if (b.dataset.dsd === 'ansehen') nochmalAnsehen(id, name, b);
+  else if (b.dataset.dsd === 'zurueck') geheZurueck();
+});
+
+// ---------------- BILDER (Hören Teil 1) ----------------
+const _basisBilderOhneDsd = basisBilder, dsdBilderGeladen = {};
+basisBilder = function (id) {
+  if (!istDsd(id)) return _basisBilderOhneDsd.apply(this, arguments);
+  const f = TESTS[id].bilderDatei;
+  if (!f || dsdBilderGeladen[f]) return Promise.resolve();
+  return ladeSkript(f).then(() => { dsdBilderGeladen[f] = dsdBilderDa(id); });   // nicht geladen (kein Netz): beim nächsten Öffnen wieder versuchen
+};
+function dsdBilderDa(id) { return TESTS[id].abschnitte.every(a => (a.items || []).every(i => (i.bilder || []).every(n => !!iconSrc(n)))); }
+
+// ---------------- TEST ÖFFNEN ----------------
+const _startTestOhneDsd = startTest;
+startTest = async function (testId, name, ansehen) {
+  dsdTonStopp();
+  const r = await _startTestOhneDsd.apply(this, arguments);
+  const v = document.getElementById('view-test'), t = TESTS[testId], knopf = document.getElementById('submitBtn');
+  if (currentTestId !== testId || v.classList.contains('hidden')) return r;
+  v.classList.toggle('dsd-test', istDsd(testId)); v.classList.toggle('dsd-loesung', !!(istDsdAuto(testId) && ansehen));
+  knopf.textContent = istDsdAuto(testId) ? 'Auswerten' : 'Test abschicken';
+  if (!istDsd(testId)) return r;
+  const body = document.getElementById('abschlussBody');
+  if (t.ton) dsdTonEinbauen(t, name, body);
+  if (t.bilderDatei && !dsdBilderDa(testId)) body.insertAdjacentHTML('afterbegin', '<p class="dsd-meldung">Die Bilder konnten nicht geladen werden. <button type="button" class="btn small" data-dsd="start">Nochmal versuchen</button></p>');
+  if (ansehen && istDsdAuto(testId)) dsdMarkieren(t, ansehen, body);
+  return r;
+};
+
+// ---------------- TON ----------------
+// Lädt erst beim Tippen auf „Anhören“ (preload none). Die Stelle wird alle paar Sekunden gemerkt: Nach einem Abbruch oder
+// beim nächsten Öffnen geht es dort weiter.
+function dsdTonStopp() { document.querySelectorAll('#view-test audio').forEach(a => a.pause()); }
+const dsdZeit = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function dsdTonEinbauen(t, name, body) {
+  const key = 'daz_dsdton:' + slug(name) + ':' + t.ton.split('?')[0];
+  const lesen = () => { try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; } };
+  const merken = s => { try { if (s > 0) localStorage.setItem(key, String(Math.floor(s))); else localStorage.removeItem(key); } catch (e) { /* egal */ } };
+  const box = document.createElement('div'); box.className = 'dsd-ton dsd-frei';
+  box.innerHTML = `<div class="dsd-ton-knoepfe"><button type="button" class="btn dsd-ton-start">Anhören</button>
+      <button type="button" class="btn secondary dsd-ton-zurueck" hidden>10 Sek. zurück</button><button type="button" class="btn secondary dsd-ton-anfang" hidden>Von vorn</button></div>
+    <div class="dsd-ton-spur"><input type="range" class="dsd-ton-regler" min="0" max="${t.tonDauer}" step="1" value="0" aria-label="Stelle im Hörtext"><span class="dsd-ton-zeit"></span></div>
+    <p class="dsd-ton-meldung" role="status"></p><audio preload="none" src="${escAttr(t.ton)}"></audio>`;
+  const nach = body.querySelector('.beispiel-box') || body.querySelector('.auftrag');
+  if (nach) nach.after(box); else body.prepend(box);
+  const a = box.querySelector('audio'), q = s => box.querySelector(s), start = q('.dsd-ton-start'), regler = q('.dsd-ton-regler'), meldung = q('.dsd-ton-meldung');
+  let stelle = lesen(), gemerkt = stelle, zieht = false, warten = null;
+  if (stelle >= t.tonDauer - 2) stelle = 0;
+  const zeichnen = () => {
+    if (!zieht) regler.value = stelle;
+    q('.dsd-ton-zeit').textContent = dsdZeit(zieht ? Number(regler.value) : stelle) + ' / ' + dsdZeit(t.tonDauer);
+    start.textContent = !a.paused ? 'Pause' : stelle > 0 ? 'Weiter hören' : 'Anhören';
+    q('.dsd-ton-zurueck').hidden = q('.dsd-ton-anfang').hidden = !(stelle > 0);
+  };
+  const springe = s => { stelle = Math.max(0, Math.min(t.tonDauer, s)); if (a.readyState > 0) a.currentTime = stelle; merken(stelle); zeichnen(); };
+  const abbruch = () => { clearTimeout(warten); a.pause(); merken(stelle); meldung.textContent = 'Das Internet ist gerade weg. Tippe auf „Weiter hören“, wenn es wieder da ist.'; zeichnen(); start.textContent = 'Weiter hören'; };
+  const spielen = () => {
+    meldung.textContent = 'Wird geladen …';
+    if (a.error || a.networkState === 3) a.load();   // nach einem Abbruch neu verbinden
+    if (a.readyState === 0) a.addEventListener('loadedmetadata', () => { if (stelle > 0) a.currentTime = stelle; }, { once: true });
+    const p = a.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') abbruch(); });
+  };
+  start.addEventListener('click', () => { if (a.paused) spielen(); else a.pause(); });
+  q('.dsd-ton-zurueck').addEventListener('click', () => springe(stelle - 10));
+  q('.dsd-ton-anfang').addEventListener('click', () => springe(0));
+  regler.addEventListener('input', () => { zieht = true; zeichnen(); });
+  regler.addEventListener('change', () => { zieht = false; springe(Number(regler.value)); });
+  a.addEventListener('timeupdate', () => { if (a.readyState === 0 || (a.currentTime === 0 && stelle > 0 && a.paused)) return; stelle = a.currentTime; if (Math.abs(stelle - gemerkt) >= 3) { gemerkt = stelle; merken(stelle); } zeichnen(); });
+  a.addEventListener('playing', () => { clearTimeout(warten); meldung.textContent = ''; zeichnen(); });
+  a.addEventListener('waiting', () => { clearTimeout(warten); meldung.textContent = 'Wird geladen …'; warten = setTimeout(() => { if (!a.paused) abbruch(); }, 20000); });
+  a.addEventListener('pause', () => { clearTimeout(warten); if (/geladen/.test(meldung.textContent)) meldung.textContent = ''; merken(stelle); zeichnen(); });
+  a.addEventListener('ended', () => { stelle = 0; gemerkt = 0; merken(0); zeichnen(); });
+  a.addEventListener('error', abbruch);
+  zeichnen();
+}
+// Ton aus, sobald eine andere Ansicht kommt (auch über die Zurück-Taste)
+const _zeigeViewNurOhneDsd = zeigeViewNur;
+zeigeViewNur = function (id) { if (id !== 'view-test') dsdTonStopp(); const r = _zeigeViewNurOhneDsd.apply(this, arguments); if (id === 'view-start') dsdZeichnen(); return r; };   // Startseite: Karte sofort mit neuem Stand
+
+// ---------------- AUSWERTEN ----------------
+// Vor dem normalen Abschicken abfangen (Lesen/Hören gehen nicht als Abgabe an die Lehrkraft)
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('#submitBtn') || !istDsdAuto(currentTestId) || testAnsehen) return;
+  e.stopPropagation(); e.preventDefault(); dsdAuswerten();
+}, true);
+async function dsdAuswerten() {
+  const id = currentTestId, name = currentStudentName, t = TESTS[id], sl = slug(name), btn = document.getElementById('submitBtn');
+  const antworten = {};
+  document.querySelectorAll('#abschlussBody [data-key]').forEach(el => { if (el.value) antworten[el.getAttribute('data-key')] = el.value; });
+  const meta = abschlussState.fieldMeta || [], offen = meta.filter(m => !antworten[m.key]).length;
+  if (offen && !confirm((offen === 1 ? 'Eine Aufgabe ist' : offen + ' Aufgaben sind') + ' noch offen. Trotzdem auswerten?')) return;
+  if (!doppelteAuswahlOk(t)) return;
+  btn.disabled = true; btn.textContent = 'Wird gespeichert …'; dsdTonStopp(); autosaveAbbrechen();
+  try {
+    await autosaveLaufend.catch(() => {});
+    const punkte = meta.filter(m => antworten[m.key] && pruefeFeld(m, antworten[m.key])).length, alt = dsdTeilStand(id, sl);
+    const neu = { am: new Date().toISOString(), punkte, max: meta.length, best: Math.max(punkte, alt ? alt.best || 0 : 0), versuche: (alt ? alt.versuche || 1 : 0) + 1, antworten };
+    const key = dsdKey(id, sl), entwurf = progressKeyFor(id, name);
+    dsdMeine[key] = neu;
+    if (progressCache.pausierteTests) progressCache.pausierteTests.delete(id);
+    await abgabeSichernUndSenden([{ key, value: JSON.stringify(neu) }, { key: entwurf, loeschen: true }], entwurf);   // zuerst aufs Gerät, dann senden
+    if (currentTestId === id && aktuelleView === 'view-test') await dsdLoesungZeigen(id, name, true);
+  } catch (e) {
+    console.error('DSD speichern', e);
+    alert('Das Ergebnis konnte nicht gespeichert werden. Deine Antworten sind noch da. Bitte versuche es gleich noch einmal.');
+    btn.textContent = 'Auswerten';
+  }
+  btn.disabled = false;
+}
+function dsdLoesungZeigen(id, name) {
+  const s = dsdTeilStand(id, slug(name));
+  if (s) return startTest(id, name, { testId: id, timestamp: s.am, felderAntworten: s.antworten || {}, dsd: s });
+}
+function dsdMarkieren(t, sub, body) {
+  let richtig = 0; const meta = abschlussState.fieldMeta || [];
+  meta.forEach(m => {
+    const el = body.querySelector(`[data-key="${m.key}"]`), item = el && el.closest('.gen-item'); if (!item) return;
+    const w = sub.felderAntworten[m.key], ok = !!w && pruefeFeld(m, w), soll = Array.isArray(m.acceptable) ? m.acceptable[0] : m.acceptable;
+    if (ok) richtig++;
+    item.classList.add(ok ? 'dsd-richtig' : 'dsd-falsch');
+    item.querySelectorAll('.mc-opt').forEach(o => { const x = o.getAttribute('data-wert'); if (x === soll) o.classList.add('correct'); else if (x === w) o.classList.add('incorrect'); });
+    item.insertAdjacentHTML('beforeend', `<p class="dsd-loesung-zeile">${ok ? '✓ Richtig' : (w ? '✗ Falsch.' : '✗ Keine Antwort.') + ' Richtig ist: <strong>' + escapeHtml(soll) + '</strong>'}</p>`);
+  });
+  const knoepfe = '<div class="dsd-ende dsd-frei"><button type="button" class="btn" data-dsd="start">Nochmal üben</button> <button type="button" class="btn secondary" data-dsd="zurueck">Zurück</button></div>';
+  body.insertAdjacentHTML('afterbegin', `<div class="dsd-ergebnis dsd-frei" role="status"><strong>${richtig} von ${meta.length} richtig</strong><span>Unten siehst du bei jeder Aufgabe die Lösung.${t.hoertext ? ' Du kannst den Text noch einmal hören und dabei mitlesen.' : ''}</span></div>`);
+  if (t.hoertext) {
+    const h = `<details class="dsd-hoertext dsd-frei"><summary>Hörtext mitlesen</summary>${t.hoertext.map(z => /^(Szene|Aufgabe|Nummer) \d+$/.test(z) ? `<h3>${escapeHtml(z)}</h3>` : `<p>${escapeHtml(z).replace(/^([A-ZÄÖÜ][\wäöüß]*(?: [A-Z])?:) /, '<strong>$1</strong> ')}</p>`).join('')}</details>`;
+    const ton = body.querySelector('.dsd-ton'); if (ton) ton.insertAdjacentHTML('afterend', h); else body.insertAdjacentHTML('beforeend', h);
+  }
+  body.insertAdjacentHTML('beforeend', knoepfe);
+}

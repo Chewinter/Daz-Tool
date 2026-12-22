@@ -27,6 +27,7 @@ function testAnzeige(id) {
   const i = stufeFuerTest(id); const info = curriculumItemInfo(id);
   const lf = i >= 0 ? CURRICULUM[i] : null;
   // Niveau davor, wenn der Name es nicht schon enthält (A1/A2/B1 haben alle ein „Grammatik-Training“)
+  if (TESTS[id] && TESTS[id].dsd) return { stufe: TESTS[id].sub, titel: TESTS[id].title };
   return { stufe: lf ? (lf.niveau && lf.name.indexOf(lf.niveau) < 0 ? lf.niveau + ' ' + lf.name : lf.name) : '', titel: anzeigeTitel(id, info.title) };
 }
 
@@ -101,12 +102,13 @@ async function ladeUebersichtsdaten() {
   // die Abgabe-Schlüssel und — samt Wert — alles, was mit status:/testprogress:/manualaccess:/activitydone: beginnt.
   const [subRes, sammel] = await Promise.all([
     window.storage.list('submission:', true),
-    window.storage.listByPrefix(['status:', 'testprogress:', 'manualaccess:', 'activitydone:', 'uebmeldung:', 'wochentext:', 'wochenchat:', 'wochenlk:', 'wochenueb:', 'wochefrei:', 'vokabelkasten:', 'foerder:'], true).catch(() => null),
+    window.storage.listByPrefix(['status:', 'testprogress:', 'manualaccess:', 'activitydone:', 'uebmeldung:', 'wochentext:', 'wochenchat:', 'wochenlk:', 'wochenueb:', 'wochefrei:', 'vokabelkasten:', 'foerder:', 'dsd:'], true).catch(() => null),
   ]);
   const sammelItems = sammel && Array.isArray(sammel.items) ? sammel.items : null;
   // Wochenberichte + Antworten (15.12.2026, wochenberichte.js)
   if (typeof kastenItems !== 'undefined') kastenItems = (sammelItems || []).filter(x => String(x.key).indexOf('vokabelkasten:') === 0);   // Vokabelkasten (17.12.2026)
   if (typeof foerderItems !== 'undefined') foerderItems = (sammelItems || []).filter(x => String(x.key).indexOf('foerder:woche:') === 0);   // Förderaufgaben (20.12.2026)
+  if (typeof dsdItems !== 'undefined') dsdItems = (sammelItems || []).filter(x => String(x.key).indexOf('dsd:') === 0);   // DSD-Training (22.12.2026)
   if (typeof wochenItems !== 'undefined') wochenItems = (sammelItems || []).filter(x => /^woche(ntext|nchat|nlk|nueb|frei):/.test(String(x.key)));
   uebMeldungen = (sammelItems || []).filter(x => String(x.key).indexOf('uebmeldung:') === 0)
     .map(x => { try { return Object.assign({ key: x.key }, JSON.parse(x.value)); } catch (e) { return null; } }).filter(x => x && !x.geprueft);
@@ -194,6 +196,7 @@ function sammleAufgaben(schueler) {
       else if (ab === 'zettel_offen') zettel.push({ ...basis, ts: bewertetTs });
     });
     Object.keys(s.pausiert).forEach(tid => {
+      if (curriculumItemInfo(tid).kind === 'dsd_auto') return;   // freies Üben, nichts für die Lehrkraft zu tun
       const a = testAnzeige(tid);
       pausiert.push({ name: s.name, slug: s.slug, testId: tid, stufe: a.stufe, titel: a.titel, ts: s.pausiert[tid] });
     });
@@ -312,6 +315,7 @@ function rendereUebersicht() {
 
   if (typeof wochenberichteHtml === 'function') h += wochenberichteHtml();
   if (typeof vokabelkastenHtml === 'function') h += vokabelkastenHtml();
+  if (typeof dsdHtml === 'function') h += dsdHtml();
 
   h += `<h2 class="ub-h">Liegt beim Schüler</h2>`;
   h += `<h3 class="ub-h3">Korrektur auf dem Blatt (${A.zettel.length})</h3>`;

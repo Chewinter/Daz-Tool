@@ -742,6 +742,13 @@ function pruefeFeld(meta, wert) {
 // Fisher-Yates: gemischte Kopie
 function gemischt(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+// Absätze eines Textes; DSD-Training: „A) …“ (E-Mails) und „Peter: …“ (Forum) am Zeilenanfang fett
+function absatzHtml(text, dsd) {
+  let h = escapeHtml(text);
+  if (dsd) h = h.replace(/^([A-Z]\)|[A-ZÄÖÜ][a-zäöüß]+:) /gm, '<strong>$1</strong> ');
+  if (dsd) h = h.replace(/\v([A-Z]\)) /g, '\v<strong>$1</strong> ');
+  return h.replace(/\n/g, '<br><br>').replace(/\v/g, '<br>');   // \v: Zeile ohne Abstand (Listen A–H)
+}
 function buildAbschlussGenerisch(t) {
   const mount = document.getElementById('abschlussBody');
   const fieldMeta = [];
@@ -753,7 +760,7 @@ function buildAbschlussGenerisch(t) {
   (t.abschnitte || []).forEach((ab, ai) => {
     html += `<h2 style="font-family:Georgia,serif; font-size:20px; color:var(--teal-dark); margin:${ai ? '26px' : '0'} 0 4px;">${escapeHtml(ab.titel || '')}</h2>`;
     if (ab.hinweis) html += `<p class="hint">${escapeHtml(ab.hinweis)}</p>`;
-    if (ab.lesetext) html += `<div class="lesetext-box${ab.lesetextKlasse ? ' ' + ab.lesetextKlasse : ''}">${escapeHtml(ab.lesetext).replace(/\n/g, '<br><br>')}</div>`;   // Text zum Abschnitt (z. B. Steckbrief, Lesetext)
+    if (ab.lesetext) html += `<div class="lesetext-box${ab.lesetextKlasse ? ' ' + ab.lesetextKlasse : ''}">${absatzHtml(ab.lesetext, t.dsd)}</div>`;   // Text zum Abschnitt (z. B. Steckbrief, Lesetext)
     if (ab.bild) html += `<div class="gen-bild-gross-wrap"><img class="gen-bild-gross" src="${iconSrc(ab.bild)}" alt=""></div>`;   // großes Bild über dem ganzen Abschnitt (z. B. Karte)
     if (ab.beispiel) html += `<div style="margin-bottom:10px; color:var(--ink-soft); font-size:14px;">${escapeHtml(ab.beispiel)} <em>(Beispiel)</em></div>`;
 
@@ -794,7 +801,7 @@ function buildAbschlussGenerisch(t) {
           ? `${nrHtml}<span>${escapeHtml(it.frage)}</span>`
           : `${nrHtml}<span>${escapeHtml(it.vor || '')}${trenner}<span class="mc-blank" style="min-width:${it.zusammen ? '36px' : '90px'};">______</span>${trenner}${escapeHtml(it.nach || '')}</span>`;
         html += `<div class="gen-item gen-auswahl"><div class="mc-row">${lueckeZeile}</div>
-          <div class="mc-options gen-chip-gruppe">${(ab.mischen === false ? (it.optionen || []) : gemischt(it.optionen || [])).map(o => `<div class="mc-opt" data-wert="${escAttr(o)}">${escapeHtml(o)}</div>`).join('')}
+          <div class="mc-options gen-chip-gruppe${it.bilder ? ' gen-bilder' : ''}">${(ab.mischen === false ? (it.optionen || []) : gemischt(it.optionen || [])).map((o, oi) => `<div class="mc-opt" data-wert="${escAttr(o)}">${it.bilder ? `<img src="${iconSrc(it.bilder[oi])}" alt="Bild ${escAttr(o)}">` : ''}${escapeHtml(o)}</div>`).join('')}
           <input type="hidden" class="abschluss-field" data-key="${key}"></div></div>`;
         const lueckenLabel = it.frage != null ? it.frage : `${it.vor || ''}${trenner}___${trenner}${it.nach || ''}`;
         fieldMeta.push({ key, points: punkte, acceptable: it.antwort, auswahl: true, exakt: !!it.exakt, stem: '', label: it.label || `${kurz}: ${lueckenLabel}` });
@@ -817,12 +824,13 @@ function buildAbschlussGenerisch(t) {
     });
   });
 
+  const leseText = t.lesetext || (t.lesetest && ((t.abschnitte || [])[0] || {}).lesetext) || '';   // DSD: Text steht im ersten Abschnitt
   // Lesetests B1 (O-16, 17.12.2026): Knopf „Text zeigen“ bleibt beim Scrollen unten sichtbar und öffnet den Text über den Fragen
-  if (t.lesetest && t.lesetext) html += `<button type="button" class="btn lese-knopf" id="leseKnopf" aria-controls="leseFenster">📄 Text zeigen</button>
+  if (t.lesetest && leseText) html += `<button type="button" class="btn lese-knopf" id="leseKnopf" aria-controls="leseFenster">📄 Text zeigen</button>
     <div class="lese-fenster hidden" id="leseFenster" role="dialog" aria-label="Text"><div class="lese-fenster-kopf"><strong>Text</strong>
-    <button type="button" class="btn small secondary" id="leseZu">Schließen</button></div><div class="lese-fenster-text">${escapeHtml(t.lesetext).replace(/\n/g, '<br><br>')}</div></div>`;
+    <button type="button" class="btn small secondary" id="leseZu">Schließen</button></div><div class="lese-fenster-text">${absatzHtml(leseText, t.dsd)}</div></div>`;
   mount.innerHTML = html;
-  if (t.lesetest && t.lesetext) {
+  if (t.lesetest && leseText) {
     const fenster = mount.querySelector('#leseFenster'), knopf = mount.querySelector('#leseKnopf');
     knopf.addEventListener('click', () => { fenster.classList.remove('hidden'); mount.querySelector('#leseZu').focus(); });
     mount.querySelector('#leseZu').addEventListener('click', () => { fenster.classList.add('hidden'); knopf.focus(); });
